@@ -23,9 +23,10 @@
 }
 
 #root { min-height: 100vh; }
+body { font-size: 1rem; line-height: 1.6; }
 h1, h2, h3 { letter-spacing: -.03em; }
 
---Botões
+/* Botoes */
 .btn { --bs-btn-border-radius: 10px; --bs-btn-font-weight: 700; --bs-btn-font-size: .8125rem; }
 .btn-primary {
   --bs-btn-bg: var(--teal);
@@ -49,17 +50,17 @@ h1, h2, h3 { letter-spacing: -.03em; }
 }
 .arrow { margin-left: 8px; font-size: 20px; line-height: 0; vertical-align: -1px; }
 
---Formulários
+/* Formularios */
 .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 .25rem rgba(8, 124, 117, .18); }
 
---Marca
+/* Marca */
 .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; color: var(--ink); text-decoration: none; }
 .brand__mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px 11px 11px 3px; color: #fff; background: var(--teal); font-size: 24px; line-height: 1; }
 .brand__name { font-size: 12px; font-weight: 800; line-height: 1.12; letter-spacing: -.3px; }
 .brand__name small { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .brand--footer .brand__name { color: #fff; }
 
--- Rótulo 
+/* Rotulo */
 .eyebrow { margin: 0 0 18px; color: var(--teal); text-transform: uppercase; letter-spacing: 1.7px; font-size: 10px; font-weight: 800; }
 .eyebrow--light { color: #a6e2d5; }
 

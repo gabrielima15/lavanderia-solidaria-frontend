@@ -9,6 +9,7 @@
   z-index: 99999 !important;
   padding: 16px !important;
   margin: 0 !important;
+  isolation: isolate;
 }
 
 .modal-container {
@@ -42,6 +43,16 @@
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
+}
+
+.modal-close-btn:focus-visible,
+.dias-grid button:focus-visible,
+.horarios-grid button:focus-visible,
+.btn-fila:focus-visible,
+.btn-modal-primary:focus-visible,
+.btn-modal-secondary:focus-visible {
+  outline: 3px solid #f0a900 !important;
+  outline-offset: 3px !important;
 }
 
 .modal-icon-box {

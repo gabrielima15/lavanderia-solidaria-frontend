@@ -16,31 +16,22 @@
 // }
 
 
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
-import { AgendamentoModal } from '../ui/AgendamentoModal';
 
 export default function MainLayout() {
-  const [modalAberto, setModalAberto] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <>
-      {/* Passa a função para abrir o modal direto para o Header */}
-      <SiteHeader onOpenAgendamento={() => setModalAberto(true)} />
+      <SiteHeader onOpenAgendamento={() => navigate('/agendar')} />
 
       <main>
         <Outlet />
       </main>
 
       <SiteFooter />
-
-      {/* O modal fica aqui, pronto para aparecer por cima de qualquer página */}
-      <AgendamentoModal 
-        isOpen={modalAberto} 
-        onClose={() => setModalAberto(false)} 
-      />
     </>
   );
 }

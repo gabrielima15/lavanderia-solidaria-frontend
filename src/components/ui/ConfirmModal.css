@@ -1,0 +1,37 @@
+.ui-confirm-modal {
+  z-index: 100001;
+}
+
+.ui-confirm-modal .modal-content {
+  border: 1px solid #c9d8d2;
+  border-radius: 1rem;
+  color: var(--ink, #12302c);
+  box-shadow: 0 1.25rem 3rem rgb(18 48 44 / 22%);
+}
+
+.ui-confirm-modal .modal-header,
+.ui-confirm-modal .modal-footer {
+  padding: 1rem 1.25rem;
+  border-color: #dce7e2;
+}
+
+.ui-confirm-modal .modal-title {
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.ui-confirm-modal .modal-body {
+  padding: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.ui-confirm-modal .btn-close:focus-visible {
+  outline: 3px solid #f0a900;
+  outline-offset: 3px;
+}
+
+.ui-confirm-modal-backdrop {
+  z-index: 100000;
+}

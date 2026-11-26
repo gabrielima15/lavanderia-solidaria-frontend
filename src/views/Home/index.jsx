@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Container, Row, Col, Card, Button, Toast, ToastContainer } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 import MachineIllustration from '../../components/ui/MachineIllustration';
 import './Home.css';
 
@@ -17,11 +17,11 @@ const stats = [
 ];
 
 export default function Home() {
-  const [notice, setNotice] = useState('');
+  const navigate = useNavigate();
 
   function handleSchedule(event) {
     event.preventDefault();
-    setNotice('Em breve você poderá escolher um horário por aqui. Obrigado pelo interesse!');
+    navigate('/agendar');
   }
 
   return (
@@ -144,15 +144,6 @@ export default function Home() {
           </Row>
         </Container>
       </section>
-
-      <ToastContainer position="bottom-end" className="p-3 position-fixed">
-        <Toast show={Boolean(notice)} onClose={() => setNotice('')} delay={6000} autohide>
-          <Toast.Header>
-            <strong className="me-auto">Lavanderia Solidária</strong>
-          </Toast.Header>
-          <Toast.Body>{notice}</Toast.Body>
-        </Toast>
-      </ToastContainer>
 
       <Button
         variant="primary"

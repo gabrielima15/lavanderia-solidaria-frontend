@@ -1,10 +1,32 @@
-import { useState } from "react";
-import { addDays, format } from "date-fns";
+import { useEffect, useState } from "react";
+import { addDays, addHours, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import ConfirmModal from "./ConfirmModal";
+import Alert from "./Alert";
+import toast from "react-hot-toast";
+import {
+  mascararCPF,
+  mascararTelefone,
+  somenteDigitos,
+} from "../../utils/formMasks";
+import {
+  buscarBeneficiarioPorDocumento,
+  cadastrarBeneficiario,
+} from "../../services/beneficiarioService";
+import {
+  criarAgendamento,
+  listarAgendamentos,
+} from "../../services/agendamentoService";
 import "./AgendamentoModal.css";
 
 const CAPACIDADE_POR_HORARIO = 2;
 const HORARIOS = ["08:00", "09:30", "11:00", "14:00", "15:30", "17:00"];
+const formatarDataHora = (data) => format(data, "yyyy-MM-dd'T'HH:mm:ss");
+
+const obterMensagemErro = (erro, mensagemPadrao) => {
+  const mensagemApi = erro.response?.data?.message;
+  return typeof mensagemApi === "string" ? mensagemApi : mensagemPadrao;
+};
 
 const capitalizarPalavras = (texto) => {
   return texto
@@ -32,47 +54,156 @@ export function AgendamentoModal({ isOpen, onClose }) {
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
+  const [documento, setDocumento] = useState("");
   const [diaSelecionado, setDiaSelecionado] = useState(proximosDias[0]);
   const [horarioSelecionado, setHorarioSelecionado] = useState("15:30");
+  const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
+  const [agendamentos, setAgendamentos] = useState([]);
+  const [horariosCarregados, setHorariosCarregados] = useState(false);
+  const [carregandoAgendamento, setCarregandoAgendamento] = useState(false);
+  const [erroHorarios, setErroHorarios] = useState(false);
+  const [tentativaCarregamento, setTentativaCarregamento] = useState(0);
+  const carregandoHorarios = isOpen && !horariosCarregados && !erroHorarios;
 
-  const [agendamentos, setAgendamentos] = useState([
-    { data: proximosDias[0].diaNumero, hora: "15:30" },
-  ]);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    let ativo = true;
+
+    listarAgendamentos()
+      .then(({ data }) => {
+        const registros = Array.isArray(data) ? data : data?.content;
+        if (!Array.isArray(registros)) {
+          throw new Error("A API retornou uma lista de horários inválida.");
+        }
+        if (ativo) {
+          setAgendamentos(registros);
+          setHorariosCarregados(true);
+        }
+      })
+      .catch((erro) => {
+        if (!ativo) return;
+        setErroHorarios(true);
+        toast.error(obterMensagemErro(erro, "Não foi possível carregar os horários."));
+      })
+
+    return () => {
+      ativo = false;
+    };
+  }, [isOpen, tentativaCarregamento]);
 
   if (!isOpen) return null;
 
   const calcularVagasRestantes = (hora) => {
+    const data = new Date(diaSelecionado.dataOriginal);
+    const [horas, minutos] = hora.split(":").map(Number);
+    data.setHours(horas, minutos, 0, 0);
+    const horario = formatarDataHora(data).slice(0, 16);
     const ocupadas = agendamentos.filter(
-      (ag) => ag.data === diaSelecionado.diaNumero && ag.hora === hora
+      (agendamento) =>
+        agendamento.data_hora_inicio?.slice(0, 16) === horario &&
+        agendamento.status?.toUpperCase() !== "CANCELADO"
     ).length;
     return Math.max(0, CAPACIDADE_POR_HORARIO - ocupadas);
   };
 
   const handleFechar = () => {
     setPasso(1);
+    setConfirmacaoAberta(false);
+    setHorariosCarregados(false);
+    setErroHorarios(false);
+    setNome("");
+    setTelefone("");
+    setDocumento("");
     onClose();
   };
 
   const handleAvancarPasso1 = (e) => {
     e.preventDefault();
-    if (!nome.trim() || !telefone.trim()) {
-      alert("Por favor, preencha seu nome e telefone.");
+    if (!nome.trim()) {
+      toast.error("Por favor, informe seu nome completo.");
+      return;
+    }
+    if (somenteDigitos(telefone).length !== 11) {
+      toast.error("Informe o telefone com DDD e exatamente 11 números.");
+      return;
+    }
+    if (somenteDigitos(documento).length !== 11) {
+      toast.error("Informe o CPF com exatamente 11 números.");
       return;
     }
     setPasso(2);
   };
 
-  const handleConfirmarHorario = () => {
+  const handleConfirmarHorario = async () => {
+    if (carregandoAgendamento || carregandoHorarios || erroHorarios) return;
+
     const vagas = calcularVagasRestantes(horarioSelecionado);
     if (vagas === 0) {
-      alert("Este horário está lotado. Escolha outro ou entre na fila.");
+      toast.error("Este horário está lotado. Escolha outro ou entre na fila.");
+      setConfirmacaoAberta(false);
       return;
     }
-    setAgendamentos((prev) => [
-      ...prev,
-      { data: diaSelecionado.diaNumero, hora: horarioSelecionado, nome, telefone },
-    ]);
-    setPasso(3);
+
+    setCarregandoAgendamento(true);
+    try {
+      const documentoIdentificacao = mascararCPF(documento);
+      const { data: beneficiariosData } = await buscarBeneficiarioPorDocumento(
+        documentoIdentificacao
+      );
+      const beneficiarios = Array.isArray(beneficiariosData)
+        ? beneficiariosData
+        : Array.isArray(beneficiariosData?.content)
+          ? beneficiariosData.content
+          : [];
+      let beneficiario = beneficiarios.find(
+        (registro) =>
+          somenteDigitos(registro.CPF ?? registro.documento_identificacao ?? "") ===
+          somenteDigitos(documentoIdentificacao)
+      );
+
+      if (!beneficiario) {
+        const resposta = await cadastrarBeneficiario({
+          nome: nome.trim(),
+          telefone: somenteDigitos(telefone),
+          documento_identificacao: documentoIdentificacao,
+          email: null,
+        });
+        beneficiario = resposta.data;
+      }
+
+      if (beneficiario?.id === undefined || beneficiario?.id === null) {
+        throw new Error("A API não retornou o identificador do beneficiário.");
+      }
+
+      const idBeneficiario = Number(beneficiario.id);
+      if (!Number.isInteger(idBeneficiario)) {
+        throw new Error("O identificador do beneficiário precisa ser um número inteiro.");
+      }
+
+      const inicio = new Date(diaSelecionado.dataOriginal);
+      const [horas, minutos] = horarioSelecionado.split(":").map(Number);
+      inicio.setHours(horas, minutos, 0, 0);
+      const agendamento = {
+        id_beneficiario: idBeneficiario,
+        id_colaborador: null,
+        data_hora_inicio: formatarDataHora(inicio),
+        data_hora_fim: formatarDataHora(addHours(inicio, 2)),
+        status: "AGENDADO",
+        criado_em: formatarDataHora(new Date()),
+      };
+      const resposta = await criarAgendamento(agendamento);
+      setAgendamentos((atuais) => [...atuais, resposta.data ?? agendamento]);
+      toast.success("Agendamento confirmado com sucesso!");
+      setConfirmacaoAberta(false);
+      setPasso(3);
+    } catch (erro) {
+      toast.error(
+        obterMensagemErro(erro, "Não foi possível concluir o agendamento. Tente novamente.")
+      );
+    } finally {
+      setCarregandoAgendamento(false);
+    }
   };
 
   return (
@@ -89,7 +220,7 @@ export function AgendamentoModal({ isOpen, onClose }) {
 
         {/* PASSO 1: CADASTRO */}
         {passo === 1 && (
-          <form onSubmit={handleAvancarPasso1} className="modal-content-box">
+          <form onSubmit={handleAvancarPasso1} className="modal-content-box" noValidate>
             <div className="modal-icon-box">👤</div>
             <span className="modal-step-label">PASSO 1 DE 2</span>
             <h2 className="modal-title">Vamos fazer seu cadastro</h2>
@@ -121,7 +252,26 @@ export function AgendamentoModal({ isOpen, onClose }) {
                   type="tel"
                   placeholder="(00) 00000-0000"
                   value={telefone}
-                  onChange={(e) => setTelefone(e.target.value)}
+                  onChange={(e) => setTelefone(mascararTelefone(e.target.value))}
+                  inputMode="numeric"
+                  maxLength={16}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="agendamento-documento">CPF</label>
+              <div className="input-wrapper">
+                <span className="input-icon" aria-hidden="true">▤</span>
+                <input
+                  id="agendamento-documento"
+                  type="text"
+                  placeholder="000.000.000-00"
+                  value={documento}
+                  onChange={(e) => setDocumento(mascararCPF(e.target.value))}
+                  inputMode="numeric"
+                  maxLength={14}
                   required
                 />
               </div>
@@ -143,6 +293,24 @@ export function AgendamentoModal({ isOpen, onClose }) {
             <span className="modal-step-label">PASSO 2 DE 2</span>
             <h2 className="modal-title">Escolha seu horário</h2>
             <p className="modal-subtitle">Selecione um dia e um horário disponível.</p>
+            {carregandoHorarios && (
+              <p role="status">Carregando horários disponíveis...</p>
+            )}
+            {erroHorarios && (
+              <Alert variant="danger">
+                Não foi possível carregar os horários.{" "}
+                <button
+                  type="button"
+                  className="btn btn-link p-0 align-baseline"
+                  onClick={() => {
+                    setErroHorarios(false);
+                    setTentativaCarregamento((tentativa) => tentativa + 1);
+                  }}
+                >
+                  Tentar novamente
+                </button>
+              </Alert>
+            )}
 
             <div className="progress-bar">
               <div className="progress-fill" style={{ width: "100%" }} />
@@ -177,7 +345,7 @@ export function AgendamentoModal({ isOpen, onClose }) {
                   <button
                     key={hora}
                     type="button"
-                    disabled={lotado}
+                    disabled={lotado || carregandoHorarios || erroHorarios}
                     className={`horario-card ${ativo ? "ativo" : ""} ${lotado ? "lotado" : ""}`}
                     onClick={() => setHorarioSelecionado(hora)}
                   >
@@ -201,13 +369,27 @@ export function AgendamentoModal({ isOpen, onClose }) {
               <button
                 type="button"
                 className="btn-fila"
-                onClick={() => alert("Você entrou na fila de espera!")}
+                onClick={() => toast.success(
+                  "Você entrou na fila de espera. Avisaremos quando surgir uma vaga."
+                )}
               >
                 Entrar na fila
               </button>
             </div>
 
-            <button type="button" className="btn-modal-primary" onClick={handleConfirmarHorario}>
+            <button
+              type="button"
+              className="btn-modal-primary"
+              aria-haspopup="dialog"
+              aria-expanded={confirmacaoAberta}
+              disabled={
+                carregandoHorarios ||
+                carregandoAgendamento ||
+                erroHorarios ||
+                calcularVagasRestantes(horarioSelecionado) === 0
+              }
+              onClick={() => setConfirmacaoAberta(true)}
+            >
               Confirmar horário &gt;
             </button>
             <button type="button" className="btn-modal-secondary" onClick={() => setPasso(1)}>
@@ -240,6 +422,16 @@ export function AgendamentoModal({ isOpen, onClose }) {
           </div>
         )}
       </div>
+      <ConfirmModal
+        show={confirmacaoAberta}
+        title="Confirmar agendamento?"
+        message={`Deseja reservar ${diaSelecionado.completo} às ${horarioSelecionado}?`}
+        confirmDisabled={carregandoAgendamento}
+        cancelDisabled={carregandoAgendamento}
+        confirmLabel={carregandoAgendamento ? "Enviando..." : "Confirmar horário"}
+        onCancel={() => setConfirmacaoAberta(false)}
+        onConfirm={handleConfirmarHorario}
+      />
     </div>
   );
 }

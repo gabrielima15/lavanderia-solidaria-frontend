@@ -1,0 +1,32 @@
+.ui-alert {
+  margin-bottom: 1rem;
+  padding: 0.875rem 1rem;
+  border-width: 1px;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.ui-alert.alert-info {
+  color: #123b55;
+  background: #eaf5fb;
+  border-color: #9dcce2;
+}
+
+.ui-alert.alert-success {
+  color: #174b32;
+  background: #e9f6ee;
+  border-color: #9bc9aa;
+}
+
+.ui-alert.alert-warning {
+  color: #5c3c00;
+  background: #fff5d9;
+  border-color: #e7c56e;
+}
+
+.ui-alert.alert-danger {
+  color: #721c24;
+  background: #fcebed;
+  border-color: #e2a2a8;
+}
