@@ -1,5 +1,5 @@
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import MachineIllustration from '../../components/ui/MachineIllustration';
 import './Home.css';
 
@@ -42,11 +42,25 @@ export default function Home() {
               </p>
 
               <div className="d-grid d-sm-flex align-items-sm-center gap-3" id="agendamento">
-                <Button variant="primary" href="#contato" className="py-3 px-4">
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={handleSchedule}
+                  className="py-3 px-4"
+                >
                   Agendar meu horário <span className="arrow" aria-hidden="true">›</span>
                 </Button>
                 <a className="text-link mx-auto mx-sm-0" href="#como-funciona">Entenda como funciona</a>
               </div>
+
+              <Button
+                as={Link}
+                to="/equipe"
+                variant="outline-primary"
+                className="mt-3"
+              >
+                Acessar painel da equipe
+              </Button>
 
               <div className="community-proof d-flex align-items-center justify-content-center justify-content-sm-start gap-3 mt-4">
                 <div className="avatar-stack" aria-hidden="true"><span>☺</span><span>♙</span><span>♡</span></div>
@@ -146,8 +160,8 @@ export default function Home() {
       </section>
 
       <Button
+        type="button"
         variant="primary"
-        href="#agendamento"
         onClick={handleSchedule}
         className="floating-schedule rounded-pill d-sm-none"
       >

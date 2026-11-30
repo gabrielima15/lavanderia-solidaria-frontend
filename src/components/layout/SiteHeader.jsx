@@ -23,6 +23,9 @@ export default function SiteHeader({ onOpenAgendamento }) {
             <Nav.Link href="#como-funciona">Como funciona</Nav.Link>
             <Nav.Link href="#impacto">Nosso impacto</Nav.Link>
             <Nav.Link href="#ajudar">Faça parte</Nav.Link>
+            <Nav.Link as={Link} to="/equipe" eventKey="equipe">
+              Painel da equipe
+            </Nav.Link>
             <Nav.Link as={Link} to="/login" eventKey="login">Entrar</Nav.Link>
             
             <Button

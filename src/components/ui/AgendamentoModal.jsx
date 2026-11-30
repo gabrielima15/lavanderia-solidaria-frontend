@@ -13,6 +13,7 @@ import {
   buscarBeneficiarioPorDocumento,
   cadastrarBeneficiario,
 } from "../../services/beneficiarioService";
+import { obterMensagemErroApi } from "../../services/api";
 import {
   criarAgendamento,
   listarAgendamentos,
@@ -22,11 +23,6 @@ import "./AgendamentoModal.css";
 const CAPACIDADE_POR_HORARIO = 2;
 const HORARIOS = ["08:00", "09:30", "11:00", "14:00", "15:30", "17:00"];
 const formatarDataHora = (data) => format(data, "yyyy-MM-dd'T'HH:mm:ss");
-
-const obterMensagemErro = (erro, mensagemPadrao) => {
-  const mensagemApi = erro.response?.data?.message;
-  return typeof mensagemApi === "string" ? mensagemApi : mensagemPadrao;
-};
 
 const capitalizarPalavras = (texto) => {
   return texto
@@ -84,7 +80,9 @@ export function AgendamentoModal({ isOpen, onClose }) {
       .catch((erro) => {
         if (!ativo) return;
         setErroHorarios(true);
-        toast.error(obterMensagemErro(erro, "Não foi possível carregar os horários."));
+        toast.error(
+          obterMensagemErroApi(erro, "Não foi possível carregar os horários. Tente novamente.")
+        );
       })
 
     return () => {
@@ -199,7 +197,10 @@ export function AgendamentoModal({ isOpen, onClose }) {
       setPasso(3);
     } catch (erro) {
       toast.error(
-        obterMensagemErro(erro, "Não foi possível concluir o agendamento. Tente novamente.")
+        obterMensagemErroApi(
+          erro,
+          "Não foi possível concluir o agendamento. Tente novamente."
+        )
       );
     } finally {
       setCarregandoAgendamento(false);

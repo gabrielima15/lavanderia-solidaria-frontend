@@ -7,13 +7,21 @@ export const cadastrarBeneficiario = ({
   telefone,
   email,
   documento_identificacao,
-}) =>
-  api.post('/beneficiarios', {
+  senha,
+}) => {
+  const dadosCadastro = {
     nome,
     telefone,
     email,
     documento_identificacao,
-  });
+  };
+
+  if (senha) {
+    dadosCadastro.senha = senha;
+  }
+
+  return api.post('/auth/beneficiarios', dadosCadastro);
+};
 
 export const buscarBeneficiarioPorDocumento = async (documento) => {
   const resposta = await api.get('/beneficiarios', {

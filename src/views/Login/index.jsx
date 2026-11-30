@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import AuthIntro from '../../components/auth/AuthIntro';
 import AuthCard from '../../components/auth/AuthCard';
 import CampoComIcone from '../../components/common/CampoComIcone';
+import { obterMensagemErroApi } from '../../services/api';
 import { validarEmail } from '../../utils/formMasks';
 import useAuth from '../../contexts/useAuth';
 
@@ -66,16 +67,14 @@ export default function Login() {
       toast.success('Login realizado com sucesso.');
       navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (erroApi) {
-      const mensagemApi = erroApi.response?.data?.message;
       setMensagem({
         tipo: 'danger',
-        texto: typeof mensagemApi === 'string'
-          ? mensagemApi
-          : erroApi.message === 'O servidor não retornou um token de acesso válido.'
+        texto: obterMensagemErroApi(
+          erroApi,
+          erroApi.message === 'O servidor não retornou um token de acesso válido.'
             ? erroApi.message
-          : erroApi.response
-            ? 'Não foi possível entrar. Verifique seu e-mail e sua senha.'
-            : 'Não foi possível conectar ao servidor. Tente novamente.',
+            : 'Não foi possível entrar. Verifique seu e-mail e sua senha.'
+        ),
       });
     } finally {
       setCarregando(false);

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Row, Col, Form, Button, Alert, Spinner } from 'react-bootstrap';
-import { UserRound, Phone, Mail, FileText, Info } from 'lucide-react';
+import { UserRound, Phone, Mail, FileText, Info, LockKeyhole } from 'lucide-react';
 import toast from 'react-hot-toast';
 import AuthIntro from '../../components/auth/AuthIntro';
 import AuthCard from '../../components/auth/AuthCard';
 import CampoComIcone from '../../components/common/CampoComIcone';
+import { obterMensagemErroApi } from '../../services/api';
 import { cadastrarBeneficiario } from '../../services/beneficiarioService';
 import {
   mascararCPF,
@@ -18,19 +19,8 @@ const formularioInicial = {
   telefone: '',
   documento: '',
   email: '',
+  senha: '',
 };
-
-function obterMensagemErroApi(erro) {
-  const dados = erro.response?.data;
-  const mensagem = dados?.message ?? dados?.detail ?? dados?.error;
-
-  if (typeof mensagem === 'string') return mensagem;
-  if (erro.response) {
-    return `A API recusou o cadastro (HTTP ${erro.response.status}). Confira os dados e tente novamente.`;
-  }
-  if (erro.message?.startsWith('URL da API não configurada')) return erro.message;
-  return 'Não foi possível conectar ao servidor. Confirme se o backend está em execução.';
-}
 
 function validarFormulario(form) {
   const erros = {};
@@ -51,8 +41,16 @@ function validarFormulario(form) {
     erros.documento = 'O CPF deve conter exatamente 11 números.';
   }
 
-  if (form.email.trim() && !validarEmail(form.email.trim())) {
-    erros.email = 'Informe um e-mail válido ou deixe o campo vazio.';
+  if (!form.email.trim()) {
+    erros.email = 'Informe seu e-mail para acessar sua conta.';
+  } else if (!validarEmail(form.email.trim())) {
+    erros.email = 'Informe um e-mail válido.';
+  }
+
+  if (!form.senha) {
+    erros.senha = 'Crie uma senha para acessar sua conta.';
+  } else if (form.senha.length < 8) {
+    erros.senha = 'A senha deve conter pelo menos 8 caracteres.';
   }
 
   return erros;
@@ -102,7 +100,8 @@ export default function Cadastro() {
         nome: form.nome.trim(),
         telefone: somenteDigitos(form.telefone),
         documento_identificacao: form.documento,
-        email: form.email.trim() || null,
+        email: form.email.trim(),
+        senha: form.senha,
       });
       setForm(formularioInicial);
       setTouched({});
@@ -111,7 +110,10 @@ export default function Cadastro() {
     } catch (erroApi) {
       setMensagem({
         tipo: 'danger',
-        texto: obterMensagemErroApi(erroApi),
+        texto: obterMensagemErroApi(
+          erroApi,
+          'Não foi possível cadastrar seus dados. Confira as informações e tente novamente.'
+        ),
       });
     } finally {
       setCarregando(false);
@@ -185,7 +187,7 @@ export default function Cadastro() {
               id="email"
               label="E-mail"
               icone={Mail}
-              opcional
+              obrigatorio
               type="email"
               placeholder="seuemail@exemplo.com"
               value={form.email}
@@ -194,6 +196,23 @@ export default function Cadastro() {
               erro={erroVisivel('email', form.email)}
               valido={!erroVisivel('email', form.email) && Boolean(form.email.trim())}
               autoComplete="email"
+              required
+            />
+            <CampoComIcone
+              id="senha"
+              label="Senha"
+              icone={LockKeyhole}
+              obrigatorio
+              type="password"
+              placeholder="Crie uma senha com pelo menos 8 caracteres"
+              value={form.senha}
+              onChange={atualizarCampo}
+              onBlur={marcarCampo}
+              erro={erroVisivel('senha', form.senha)}
+              valido={!erroVisivel('senha', form.senha) && Boolean(form.senha)}
+              autoComplete="new-password"
+              minLength={8}
+              required
             />
 
             <div className="auth-note mb-3">

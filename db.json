@@ -60,7 +60,7 @@
       "id": "8",
       "nome": "André Luiz Carvalho",
       "email": "andre@email.com",
-      "senha_hash": "hash_senha_padrao",
+      "senha_hash": "12345678",
       "perfil": "VOLUNTARIO",
       "ativo": false
     }
@@ -137,6 +137,59 @@
       "senha_hash": null,
       "ativo": true,
       "data_registro": "2026-10-27T10:00:00"
+    },
+    {
+      "nome": "kakaroto",
+      "telefone": "46783223566",
+      "email": "gl15@gmail.com",
+      "documento_identificacao": "465.689.809-89",
+      "id": "zK6mk5yUj70"
+    },
+    {
+      "nome": "gh15",
+      "telefone": "83999422901",
+      "email": "gh@gmail.com",
+      "documento_identificacao": "345.689.808-76",
+      "senha": "12345678",
+      "id": "vK5_sm11nbk"
+    },
+    {
+      "nome": "gg15",
+      "telefone": "83999422901",
+      "email": "gggg@gmail.com",
+      "documento_identificacao": "345.346.575-67",
+      "senha": "abcdefgh",
+      "id": "Q87KGACzoVI"
+    },
+    {
+      "id": "9",
+      "nome": "Gabriel Lima",
+      "telefone": "46783223566",
+      "documento_identificacao": "554.677.687-68",
+      "email": "limagabriel26122003@gmail.com",
+      "senha_hash": "scrypt$cd71f5866933d0f231ede79583db4b35$343a4c6c878dd42196d1d01031556d6e7b52e2271160d30403aca761c98078da191656c27a62054c47c49e12030c5f7345152001406f6d96881e4b8f22f2406c",
+      "ativo": true,
+      "data_registro": "2026-11-29T23:10:38.176Z"
+    },
+    {
+      "id": "10",
+      "nome": "antonio",
+      "telefone": "46783223566",
+      "documento_identificacao": "445.566.779-90",
+      "email": "antonio@gmail.com",
+      "senha_hash": "scrypt$e7c82feb9dc67e9ca6f76891d2c221e1$2d29f0730f818c0f1de5c03a2ed686cb5bba9ed0fa1bf87cdea92c18c35ee190fcb3e73c254811ac0fb1ac861ddcc234846d0ca80e3043a77f9ae0bb93878e16",
+      "ativo": true,
+      "data_registro": "2026-11-30T00:02:23.171Z"
+    },
+    {
+      "id": "11",
+      "nome": "gggg",
+      "telefone": "46783223566",
+      "documento_identificacao": "111.111.111-11",
+      "email": "abcd@gmail.com",
+      "senha_hash": "scrypt$a29652979e3ce140f97e5208d0efdcf9$742cbacab6f7779dff06247c832470eba2f145035a81cdfae22dfe6e9724d03550bb49a508218071b90594cc518ed426384dae8b530f2f547ef07f13cf9a11c9",
+      "ativo": true,
+      "data_registro": "2026-11-30T00:04:45.540Z"
     }
   ],
   "regra_atendimento": [
