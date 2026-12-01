@@ -3,13 +3,30 @@ import { login as autenticar } from '../services/authService';
 import { AuthContext } from './AuthContext';
 
 const PERFIL_STORAGE_KEY = 'perfil_usuario';
+const USUARIO_STORAGE_KEY = 'usuario_autenticado';
 const PERFIS_COLABORADOR = ['RESPONSAVEL', 'VOLUNTARIO'];
 
 export default function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('token'));
   const [user, setUser] = useState(() => {
     const perfil = localStorage.getItem(PERFIL_STORAGE_KEY);
-    return perfil ? { perfil } : null;
+    const usuarioSalvo = localStorage.getItem(USUARIO_STORAGE_KEY);
+    let dadosUsuario = {};
+
+    if (usuarioSalvo) {
+      try {
+        const usuarioArmazenado = JSON.parse(usuarioSalvo);
+        if (usuarioArmazenado && typeof usuarioArmazenado === 'object') {
+          dadosUsuario = usuarioArmazenado;
+        }
+      } catch {
+        localStorage.removeItem(USUARIO_STORAGE_KEY);
+      }
+    }
+
+    return perfil || Object.keys(dadosUsuario).length
+      ? { ...dadosUsuario, perfil }
+      : null;
   });
 
   const signIn = useCallback(async (credentials) => {
@@ -30,6 +47,14 @@ export default function AuthProvider({ children }) {
     } else {
       localStorage.removeItem(PERFIL_STORAGE_KEY);
     }
+    if (usuario) {
+      localStorage.setItem(USUARIO_STORAGE_KEY, JSON.stringify({
+        nome: typeof usuario.nome === 'string' ? usuario.nome : '',
+        foto_perfil: typeof usuario.foto_perfil === 'string' ? usuario.foto_perfil : '',
+      }));
+    } else {
+      localStorage.removeItem(USUARIO_STORAGE_KEY);
+    }
     setToken(data.token);
     setUser(usuario ? { ...usuario, perfil } : null);
     return data;
@@ -38,6 +63,7 @@ export default function AuthProvider({ children }) {
   const signOut = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem(PERFIL_STORAGE_KEY);
+    localStorage.removeItem(USUARIO_STORAGE_KEY);
     setToken(null);
     setUser(null);
   }, []);

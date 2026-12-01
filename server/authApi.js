@@ -284,6 +284,9 @@ async function fazerLogin(requisicao, resposta) {
     nome: registro.nome,
     email: registro.email,
     perfil,
+    ...(typeof registro.foto_perfil === 'string' && registro.foto_perfil.trim()
+      ? { foto_perfil: registro.foto_perfil.trim() }
+      : {}),
   };
   sessions.set(token, {
     usuario,
