@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import MachineIllustration from '../../components/ui/MachineIllustration';
+import InscricaoVoluntarioModal from '../../components/ui/InscricaoVoluntarioModal';
 import './Home.css';
 
 const steps = [
@@ -18,6 +20,7 @@ const stats = [
 
 export default function Home() {
   const navigate = useNavigate();
+  const [inscricaoVoluntarioAberta, setInscricaoVoluntarioAberta] = useState(false);
 
   function handleSchedule(event) {
     event.preventDefault();
@@ -146,7 +149,13 @@ export default function Home() {
               </Card>
             </Col>
             <Col>
-              <Card as="a" href="#contato" className="help-card help-card--volunteer h-100 text-decoration-none">
+              <Card
+                as="button"
+                type="button"
+                className="help-card help-card--volunteer h-100 text-decoration-none"
+                aria-haspopup="dialog"
+                onClick={() => setInscricaoVoluntarioAberta(true)}
+              >
                 <Card.Body className="p-4">
                   <span className="help-icon">♧</span>
                   <span className="round-arrow">›</span>
@@ -158,6 +167,11 @@ export default function Home() {
           </Row>
         </Container>
       </section>
+
+      <InscricaoVoluntarioModal
+        show={inscricaoVoluntarioAberta}
+        onHide={() => setInscricaoVoluntarioAberta(false)}
+      />
 
       <Button
         type="button"

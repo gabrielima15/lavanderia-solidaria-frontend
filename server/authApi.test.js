@@ -108,6 +108,37 @@ test('autentica colaboradores e grava contas com senha protegida', async (contex
   assert.match(saidaProcessoDuplicado, /API local já está ativa/);
 
   const baseUrl = `http://localhost:${port}`;
+  const inscricaoSemObjeto = await fetch(`${baseUrl}/inscricoes-voluntarios`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: 'null',
+  });
+  assert.equal(inscricaoSemObjeto.status, 400);
+
+  const inscricaoInvalida = await fetch(`${baseUrl}/inscricoes-voluntarios`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nome: '', email: 'email-invalido', telefone: '' }),
+  });
+  assert.equal(inscricaoInvalida.status, 400);
+
+  const inscricao = await fetch(`${baseUrl}/inscricoes-voluntarios`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nome: 'Voluntária de teste',
+      email: ' VOLUNTARIA@example.test ',
+      telefone: '(83) 99999-0000',
+      area_interesse: 'ATENDIMENTO',
+      disponibilidade: 'FLEXIVEL',
+    }),
+  });
+  assert.equal(inscricao.status, 201);
+  const dadosInscricao = await inscricao.json();
+  assert.equal(dadosInscricao.email, 'voluntaria@example.test');
+  assert.equal(dadosInscricao.telefone, '83999990000');
+  assert.equal(dadosInscricao.status, 'PENDENTE');
+
   const login = await fetch(`${baseUrl}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -218,6 +249,8 @@ test('autentica colaboradores e grava contas com senha protegida', async (contex
   assert.equal('senha_hash' in dadosBeneficiario, false);
 
   const databaseSalvo = JSON.parse(await readFile(caminhoBanco, 'utf8'));
+  assert.equal(databaseSalvo.inscricoes_voluntarios.length, 1);
+  assert.equal(databaseSalvo.inscricoes_voluntarios[0].id, '1');
   const colaboradorSalvo = databaseSalvo.colaboradores[0];
   const beneficiarioSalvo = databaseSalvo.beneficiarios.find(
     (registro) => registro.email === 'beneficiario@example.test'

@@ -133,6 +133,45 @@ function beneficiarioPublico(beneficiario) {
   return dadosPublicos;
 }
 
+function criarInscricaoVoluntario(corpo) {
+  if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) {
+    throw new HttpError(400, 'Envie os dados da inscrição em um objeto válido.');
+  }
+
+  const nome = typeof corpo.nome === 'string' ? corpo.nome.trim() : '';
+  const email = typeof corpo.email === 'string' ? corpo.email.trim().toLowerCase() : '';
+  const telefone = typeof corpo.telefone === 'string'
+    ? corpo.telefone.replace(/\D/g, '')
+    : '';
+  const areaInteresse = typeof corpo.area_interesse === 'string'
+    ? corpo.area_interesse
+    : '';
+  const disponibilidade = typeof corpo.disponibilidade === 'string'
+    ? corpo.disponibilidade
+    : '';
+
+  if (!nome || nome.length > 120) {
+    throw new HttpError(400, 'Informe um nome com até 120 caracteres.');
+  }
+  if (
+    email.length > 254
+    || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    throw new HttpError(400, 'Informe um endereço de e-mail válido.');
+  }
+  if (telefone.length !== 10 && telefone.length !== 11) {
+    throw new HttpError(400, 'Informe um telefone válido com DDD.');
+  }
+  if (!['LAVAGEM', 'ATENDIMENTO', 'ORGANIZACAO', 'DIVULGACAO', 'OUTRO'].includes(areaInteresse)) {
+    throw new HttpError(400, 'Selecione uma forma de contribuição válida.');
+  }
+  if (!['MANHA', 'TARDE', 'FIM_DE_SEMANA', 'FLEXIVEL'].includes(disponibilidade)) {
+    throw new HttpError(400, 'Selecione uma disponibilidade válida.');
+  }
+
+  return { nome, email, telefone, area_interesse: areaInteresse, disponibilidade };
+}
+
 function emailJaCadastrado(database, email) {
   const emailNormalizado = email.toLowerCase();
   return [...database.colaboradores, ...database.beneficiarios].some(
@@ -282,6 +321,29 @@ const servidor = createServer(async (requisicao, resposta) => {
 
     if (requisicao.method === 'POST' && url.pathname === '/auth/login') {
       await fazerLogin(requisicao, resposta);
+      return;
+    }
+
+    if (requisicao.method === 'POST' && url.pathname === '/inscricoes-voluntarios') {
+      const dadosInscricao = criarInscricaoVoluntario(await lerCorpoJson(requisicao));
+      const inscricao = await updateDatabase((database) => {
+        if (database.inscricoes_voluntarios === undefined) {
+          database.inscricoes_voluntarios = [];
+        }
+        if (!Array.isArray(database.inscricoes_voluntarios)) {
+          throw new Error('A coleção de inscrições de voluntários é inválida.');
+        }
+
+        const novaInscricao = {
+          id: nextId(database.inscricoes_voluntarios),
+          ...dadosInscricao,
+          status: 'PENDENTE',
+          criada_em: new Date().toISOString(),
+        };
+        database.inscricoes_voluntarios.push(novaInscricao);
+        return novaInscricao;
+      });
+      escreverJson(resposta, 201, inscricao);
       return;
     }
 

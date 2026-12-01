@@ -1,0 +1,107 @@
+.inscricao-voluntario-modal .modal-content {
+  overflow: hidden;
+  border: 1px solid #dcebe6;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgb(18 48 44 / 18%);
+}
+
+.inscricao-voluntario-modal .modal-header {
+  padding: 20px 24px;
+  border-bottom-color: #e7efec;
+}
+
+.inscricao-voluntario-modal .modal-title {
+  color: #173c36;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.inscricao-voluntario-modal .modal-body {
+  padding: 22px 24px;
+}
+
+.inscricao-voluntario-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #58746d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.inscricao-voluntario-intro > span {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  color: #087c75;
+  background: #e0f3ed;
+}
+
+.inscricao-voluntario-intro p {
+  margin: 0;
+}
+
+.inscricao-voluntario-modal .form-label {
+  margin-bottom: 6px;
+  color: #294b44;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.inscricao-voluntario-modal .form-control,
+.inscricao-voluntario-modal .form-select {
+  min-height: 44px;
+  border-color: #c9ddd6;
+  color: #244b43;
+  font-size: 13px;
+}
+
+.inscricao-voluntario-modal .form-control:focus,
+.inscricao-voluntario-modal .form-select:focus {
+  border-color: #0a8278;
+  box-shadow: 0 0 0 3px rgb(10 130 120 / 15%);
+}
+
+.inscricao-voluntario-modal .modal-footer {
+  padding: 16px 24px;
+  border-top-color: #e7efec;
+}
+
+.inscricao-voluntario-sucesso {
+  text-align: center;
+}
+
+.inscricao-voluntario-sucesso > svg {
+  margin: 8px 0 14px;
+  color: #087c75;
+}
+
+.inscricao-voluntario-sucesso h2 {
+  margin-bottom: 8px;
+  color: #173c36;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.inscricao-voluntario-sucesso p {
+  margin: 0 auto 20px;
+  max-width: 360px;
+  color: #58746d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 575.98px) {
+  .inscricao-voluntario-modal .modal-header,
+  .inscricao-voluntario-modal .modal-body {
+    padding-inline: 18px;
+  }
+
+  .inscricao-voluntario-modal .modal-footer {
+    padding-inline: 18px;
+  }
+}

@@ -38,8 +38,9 @@
 
 /* ===== Faça parte ===== */
 .help { padding-top: clamp(58px, 7vw, 90px); padding-bottom: clamp(62px, 8vw, 100px); }
-.help-card { position: relative; min-height: 185px; border: 0; border-radius: 20px; transition: transform .2s, box-shadow .2s; }
+.help-card { position: relative; width: 100%; min-height: 185px; padding: 0; border: 0; border-radius: 20px; color: inherit; text-align: left; transition: transform .2s, box-shadow .2s; }
 .help-card:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(10, 70, 62, .08); }
+.help-card:focus-visible { outline: 3px solid #d69a16; outline-offset: 3px; }
 .help-card--donate { background: #fff0c9; }
 .help-card--volunteer { background: #dff3ee; }
 .help-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--yellow); color: #755313; font-size: 24px; }

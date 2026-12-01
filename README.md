@@ -49,6 +49,10 @@ usuário; o cadastro grava os campos do beneficiário, gera `id`, `ativo` e
 Senhas legadas em texto são convertidas para hash após um login válido; valores
 de exemplo não autenticam e precisam ser substituídos por senhas reais.
 
+O formulário público de voluntariado envia inscrições para
+`POST /inscricoes-voluntarios`. As inscrições são gravadas com status `PENDENTE`
+na coleção `inscricoes_voluntarios` do banco local, sem criar uma conta de acesso.
+
 Esta API e as sessões em memória são apenas para desenvolvimento local. Para
 produção, use um backend e banco de dados próprios, com controles de acesso
 adequados.
