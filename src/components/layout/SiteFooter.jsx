@@ -24,12 +24,12 @@ export default function SiteFooter() {
           </Col>
           <Col xs={6} lg={3}>
             <FooterItem simbolo="⌖" titulo="Onde estamos">
-              Rua da Esperança, 110<br />Centro • Sua cidade
+              Rua da Esperança, 110<br />Centro • Guarabira - PB
             </FooterItem>
           </Col>
           <Col xs={6} lg={3}>
             <FooterItem simbolo="◷" titulo="Quando abrimos">
-              Segunda a sábado<br />Das 8h às 16h
+              Segunda a sábado<br />Das 8h às 17h
             </FooterItem>
           </Col>
           <Col xs={12} sm={6} lg={3}>

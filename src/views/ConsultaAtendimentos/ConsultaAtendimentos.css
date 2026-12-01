@@ -1,0 +1,336 @@
+.consulta-atendimentos-page {
+  min-height: 100vh;
+  color: #173c36;
+  background: #f2f7f5;
+}
+
+.consulta-atendimentos-topbar {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px max(24px, calc((100% - 1440px) / 2));
+  border-bottom: 1px solid #dce9e5;
+  background: #fff;
+}
+
+.consulta-atendimentos-topbar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.consulta-atendimentos-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #087c72;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-decoration: none;
+}
+
+.consulta-atendimentos-main {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 36px 0 56px;
+}
+
+.consulta-atendimentos-heading,
+.consulta-atendimentos-section-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.consulta-atendimentos-heading {
+  margin-bottom: 24px;
+}
+
+.consulta-atendimentos-eyebrow {
+  margin: 0 0 6px;
+  color: #0a8278;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.consulta-atendimentos-heading h1 {
+  margin: 0 0 7px;
+  color: #153a34;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.consulta-atendimentos-heading > div:first-child > p:last-child {
+  margin: 0;
+  color: #668078;
+  font-size: 13px;
+}
+
+.consulta-atendimentos-total {
+  flex: 0 0 auto;
+  padding: 9px 13px;
+  border: 1px solid #d7e8e2;
+  border-radius: 20px;
+  color: #327167;
+  background: #e8f4f0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.consulta-atendimentos-filtros,
+.consulta-atendimentos-resultados {
+  margin-bottom: 18px;
+  padding: 24px;
+  border: 1px solid #d8e8e3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(23 60 54 / 3%);
+}
+
+.consulta-atendimentos-section-title {
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.consulta-atendimentos-section-title h2 {
+  margin: 0;
+  color: #183c36;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.consulta-atendimentos-limpar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  color: #087b72;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.consulta-atendimentos-filtros-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(180px, 0.8fr) minmax(200px, 1fr);
+  gap: 15px;
+}
+
+.consulta-atendimentos-filtros-grid .form-label {
+  margin-bottom: 6px;
+  color: #294b44;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.consulta-atendimentos-filtros-grid .form-control,
+.consulta-atendimentos-filtros-grid .form-select,
+.consulta-atendimentos-filtros-grid .input-group-text {
+  min-height: 44px;
+  border-color: #c9ddd6;
+  color: #244b43;
+  font-size: 12px;
+}
+
+.consulta-atendimentos-filtros-grid .input-group-text {
+  color: #718780;
+  background: #fff;
+}
+
+.consulta-atendimentos-filtros-grid .form-control:focus,
+.consulta-atendimentos-filtros-grid .form-select:focus {
+  border-color: #0a8278;
+  box-shadow: 0 0 0 3px rgb(10 130 120 / 15%);
+}
+
+.consulta-atendimentos-erro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.consulta-atendimentos-estado,
+.consulta-atendimentos-vazio {
+  display: flex;
+  min-height: 170px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #668078;
+  font-size: 13px;
+}
+
+.consulta-atendimentos-vazio {
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.consulta-atendimentos-vazio svg {
+  margin-bottom: 4px;
+  color: #0a8278;
+}
+
+.consulta-atendimentos-vazio strong {
+  color: #35574f;
+  font-size: 14px;
+}
+
+.consulta-atendimentos-vazio span {
+  font-size: 12px;
+}
+
+.consulta-atendimentos-tabela-wrap {
+  border: 1px solid #e0ebe7;
+  border-radius: 12px;
+}
+
+.consulta-atendimentos-tabela {
+  margin: 0;
+  color: #35574f;
+  vertical-align: middle;
+}
+
+.consulta-atendimentos-tabela thead th {
+  padding: 13px 15px;
+  border-bottom-color: #e0ebe7;
+  color: #718780;
+  background: #f8fbfa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.consulta-atendimentos-tabela tbody td {
+  padding: 13px 15px;
+  border-bottom-color: #edf2f0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.consulta-atendimentos-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.consulta-atendimentos-tabela tbody td:first-child {
+  min-width: 190px;
+}
+
+.consulta-atendimentos-tabela tbody td:first-child strong,
+.consulta-atendimentos-tabela tbody td:first-child small {
+  display: block;
+}
+
+.consulta-atendimentos-tabela tbody td:first-child strong {
+  color: #244b43;
+  font-size: 12px;
+}
+
+.consulta-atendimentos-tabela tbody td:first-child small {
+  margin-top: 3px;
+  color: #82948e;
+  font-size: 10px;
+}
+
+.consulta-atendimentos-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  color: #54736a;
+  background: #edf2f0;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.consulta-atendimentos-status > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #aeb9b5;
+}
+
+.consulta-atendimentos-status--aguardando {
+  color: #8a5c00;
+  background: #fff5dc;
+}
+
+.consulta-atendimentos-status--aguardando > span { background: #d39a19; }
+.consulta-atendimentos-status--em_lavagem { color: #286d8b; background: #e8f5fb; }
+.consulta-atendimentos-status--em_lavagem > span { background: #3690b8; }
+.consulta-atendimentos-status--em_secagem { color: #765294; background: #f2eafb; }
+.consulta-atendimentos-status--em_secagem > span { background: #9a6ac1; }
+.consulta-atendimentos-status--pronto_para_retirada { color: #197558; background: #e5f6ef; }
+.consulta-atendimentos-status--pronto_para_retirada > span { background: #25a17b; }
+.consulta-atendimentos-status--entregue { color: #54736a; background: #edf2f0; }
+.consulta-atendimentos-status--entregue > span { background: #aeb9b5; }
+
+.consulta-atendimentos-page a:focus-visible,
+.consulta-atendimentos-page button:focus-visible,
+.consulta-atendimentos-page input:focus-visible,
+.consulta-atendimentos-page select:focus-visible {
+  outline: 3px solid #d69a16;
+  outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  .consulta-atendimentos-main {
+    width: calc(100% - 32px);
+    padding-top: 26px;
+  }
+
+  .consulta-atendimentos-filtros-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .consulta-atendimentos-topbar {
+    padding-inline: 16px;
+  }
+
+  .consulta-atendimentos-main {
+    width: calc(100% - 28px);
+    padding-top: 22px;
+  }
+
+  .consulta-atendimentos-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .consulta-atendimentos-filtros,
+  .consulta-atendimentos-resultados {
+    padding: 16px;
+    border-radius: 15px;
+  }
+
+  .consulta-atendimentos-filtros-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .consulta-atendimentos-section-title {
+    align-items: flex-start;
+  }
+
+  .consulta-atendimentos-erro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

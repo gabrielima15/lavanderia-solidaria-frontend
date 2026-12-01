@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Container, Row, Col, Card, Button, Toast, ToastContainer } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button } from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
 import MachineIllustration from '../../components/ui/MachineIllustration';
+import InscricaoVoluntarioModal from '../../components/ui/InscricaoVoluntarioModal';
 import './Home.css';
 
 const steps = [
@@ -17,11 +19,12 @@ const stats = [
 ];
 
 export default function Home() {
-  const [notice, setNotice] = useState('');
+  const navigate = useNavigate();
+  const [inscricaoVoluntarioAberta, setInscricaoVoluntarioAberta] = useState(false);
 
   function handleSchedule(event) {
     event.preventDefault();
-    setNotice('Em breve você poderá escolher um horário por aqui. Obrigado pelo interesse!');
+    navigate('/agendar');
   }
 
   return (
@@ -42,11 +45,25 @@ export default function Home() {
               </p>
 
               <div className="d-grid d-sm-flex align-items-sm-center gap-3" id="agendamento">
-                <Button variant="primary" href="#contato" className="py-3 px-4">
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={handleSchedule}
+                  className="py-3 px-4"
+                >
                   Agendar meu horário <span className="arrow" aria-hidden="true">›</span>
                 </Button>
                 <a className="text-link mx-auto mx-sm-0" href="#como-funciona">Entenda como funciona</a>
               </div>
+
+              <Button
+                as={Link}
+                to="/equipe"
+                variant="outline-primary"
+                className="mt-3"
+              >
+                Acessar painel da equipe
+              </Button>
 
               <div className="community-proof d-flex align-items-center justify-content-center justify-content-sm-start gap-3 mt-4">
                 <div className="avatar-stack" aria-hidden="true"><span>☺</span><span>♙</span><span>♡</span></div>
@@ -132,7 +149,13 @@ export default function Home() {
               </Card>
             </Col>
             <Col>
-              <Card as="a" href="#contato" className="help-card help-card--volunteer h-100 text-decoration-none">
+              <Card
+                as="button"
+                type="button"
+                className="help-card help-card--volunteer h-100 text-decoration-none"
+                aria-haspopup="dialog"
+                onClick={() => setInscricaoVoluntarioAberta(true)}
+              >
                 <Card.Body className="p-4">
                   <span className="help-icon">♧</span>
                   <span className="round-arrow">›</span>
@@ -145,18 +168,14 @@ export default function Home() {
         </Container>
       </section>
 
-      <ToastContainer position="bottom-end" className="p-3 position-fixed">
-        <Toast show={Boolean(notice)} onClose={() => setNotice('')} delay={6000} autohide>
-          <Toast.Header>
-            <strong className="me-auto">Lavanderia Solidária</strong>
-          </Toast.Header>
-          <Toast.Body>{notice}</Toast.Body>
-        </Toast>
-      </ToastContainer>
+      <InscricaoVoluntarioModal
+        show={inscricaoVoluntarioAberta}
+        onHide={() => setInscricaoVoluntarioAberta(false)}
+      />
 
       <Button
+        type="button"
         variant="primary"
-        href="#agendamento"
         onClick={handleSchedule}
         className="floating-schedule rounded-pill d-sm-none"
       >

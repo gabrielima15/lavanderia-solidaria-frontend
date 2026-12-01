@@ -1,0 +1,441 @@
+{
+  "colaboradores": [
+    {
+      "id": "1",
+      "nome": "Mariana Alves Costa",
+      "email": "mariana@email.com",
+      "senha_hash": "hash_senha_padrao",
+      "perfil": "RESPONSAVEL",
+      "ativo": true
+    },
+    {
+      "id": "2",
+      "nome": "Pedro Henrique Lima",
+      "email": "pedro@email.com",
+      "senha_hash": "hash_senha_padrao",
+      "perfil": "VOLUNTARIO",
+      "ativo": true
+    },
+    {
+      "id": "3",
+      "nome": "Juliana Santos Oliveira",
+      "email": "juliana@email.com",
+      "senha_hash": "hash_senha_padrao",
+      "perfil": "VOLUNTARIO",
+      "ativo": true
+    },
+    {
+      "id": "4",
+      "nome": "Lucas Gabriel Souza",
+      "email": "lucas@email.com",
+      "senha_hash": "hash_senha_padrao",
+      "perfil": "VOLUNTARIO",
+      "ativo": true
+    },
+    {
+      "id": "5",
+      "nome": "Camila Ferreira Rocha",
+      "email": "camila@email.com",
+      "senha_hash": "hash_senha_padrao",
+      "perfil": "VOLUNTARIO",
+      "ativo": true
+    },
+    {
+      "id": "6",
+      "nome": "Rafael Martins Silva",
+      "email": "rafael@email.com",
+      "senha_hash": "hash_senha_padrao",
+      "perfil": "VOLUNTARIO",
+      "ativo": false
+    },
+    {
+      "id": "7",
+      "nome": "Beatriz Gomes Pereira",
+      "email": "beatriz@email.com",
+      "senha_hash": "hash_senha_padrao",
+      "perfil": "VOLUNTARIO",
+      "ativo": true
+    },
+    {
+      "id": "8",
+      "nome": "André Luiz Carvalho",
+      "email": "andre@email.com",
+      "senha_hash": "scrypt$4f90e79d0dbdf1e11f15a5ff6ccc57ac$2698a25b8d63503f8ddec5664712068923a62c339fc1cf9617af5dad730d3737c47ccd76c1ef8aad9827200b54724bc08388262d4cb79e009209807ea9238ae0",
+      "perfil": "VOLUNTARIO",
+      "ativo": true
+    }
+  ],
+  "beneficiarios": [
+    {
+      "id": "1",
+      "nome": "Ana Beatriz Souza",
+      "telefone": "83991234567",
+      "documento_identificacao": "111.111.111-11",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-20T10:00:00"
+    },
+    {
+      "id": "2",
+      "nome": "Carlos Eduardo Lima",
+      "telefone": "83987654321",
+      "documento_identificacao": "222.222.222-22",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-21T10:00:00"
+    },
+    {
+      "id": "3",
+      "nome": "Maria Clara Santos",
+      "telefone": "83999887766",
+      "documento_identificacao": "333.333.333-33",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-22T10:00:00"
+    },
+    {
+      "id": "4",
+      "nome": "João Pedro Oliveira",
+      "telefone": "83988776655",
+      "documento_identificacao": "444.444.444-44",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-23T10:00:00"
+    },
+    {
+      "id": "5",
+      "nome": "Fernanda Alves Costa",
+      "telefone": "83996665544",
+      "documento_identificacao": "555.555.555-55",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-24T10:00:00"
+    },
+    {
+      "id": "6",
+      "nome": "Lucas Gabriel Ferreira",
+      "telefone": "83995554433",
+      "documento_identificacao": "666.666.666-66",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-25T10:00:00"
+    },
+    {
+      "id": "7",
+      "nome": "Juliana Martins Rocha",
+      "telefone": "83994443322",
+      "documento_identificacao": "777.777.777-77",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-26T10:00:00"
+    },
+    {
+      "id": "8",
+      "nome": "Rafael Henrique Silva",
+      "telefone": "83993332211",
+      "documento_identificacao": "888.888.888-88",
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-10-27T10:00:00"
+    },
+    {
+      "nome": "kakaroto",
+      "telefone": "46783223566",
+      "email": "gl15@gmail.com",
+      "documento_identificacao": "465.689.809-89",
+      "id": "zK6mk5yUj70"
+    },
+    {
+      "nome": "gh15",
+      "telefone": "83999422901",
+      "email": "gh@gmail.com",
+      "documento_identificacao": "345.689.808-76",
+      "senha": "12345678",
+      "id": "vK5_sm11nbk"
+    },
+    {
+      "nome": "gg15",
+      "telefone": "83999422901",
+      "email": "gggg@gmail.com",
+      "documento_identificacao": "345.346.575-67",
+      "senha": "abcdefgh",
+      "id": "Q87KGACzoVI"
+    },
+    {
+      "id": "9",
+      "nome": "Gabriel Lima",
+      "telefone": "46783223566",
+      "documento_identificacao": "554.677.687-68",
+      "email": "limagabriel26122003@gmail.com",
+      "senha_hash": "scrypt$cd71f5866933d0f231ede79583db4b35$343a4c6c878dd42196d1d01031556d6e7b52e2271160d30403aca761c98078da191656c27a62054c47c49e12030c5f7345152001406f6d96881e4b8f22f2406c",
+      "ativo": true,
+      "data_registro": "2026-11-29T23:10:38.176Z"
+    },
+    {
+      "id": "10",
+      "nome": "antonio",
+      "telefone": "46783223566",
+      "documento_identificacao": "445.566.779-90",
+      "email": "antonio@gmail.com",
+      "senha_hash": "scrypt$e7c82feb9dc67e9ca6f76891d2c221e1$2d29f0730f818c0f1de5c03a2ed686cb5bba9ed0fa1bf87cdea92c18c35ee190fcb3e73c254811ac0fb1ac861ddcc234846d0ca80e3043a77f9ae0bb93878e16",
+      "ativo": true,
+      "data_registro": "2026-11-30T00:02:23.171Z"
+    },
+    {
+      "id": "11",
+      "nome": "gggg",
+      "telefone": "46783223566",
+      "documento_identificacao": "111.111.111-11",
+      "email": "abcd@gmail.com",
+      "senha_hash": "scrypt$a29652979e3ce140f97e5208d0efdcf9$742cbacab6f7779dff06247c832470eba2f145035a81cdfae22dfe6e9724d03550bb49a508218071b90594cc518ed426384dae8b530f2f547ef07f13cf9a11c9",
+      "ativo": true,
+      "data_registro": "2026-11-30T00:04:45.540Z"
+    },
+    {
+      "id": "12",
+      "nome": "ain",
+      "telefone": "83999422901",
+      "documento_identificacao": "435.466.787-69",
+      "email": "ain@gamil.com",
+      "senha_hash": "scrypt$a101573cfccb30f371d986a37e77ff68$321e485b6ea5b0759922bd13b8487c1b8e160858cceaee7412fc479413d5ac8532f0d50ccdbb85b121e78ff98ea61d50072be55382c04882ab494b5ed2ba1766",
+      "ativo": true,
+      "data_registro": "2026-12-01T00:41:26.262Z"
+    },
+    {
+      "id": "13",
+      "nome": "julia",
+      "telefone": "45678899003",
+      "documento_identificacao": "546.457.676-76",
+      "email": null,
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-12-01T00:43:52.610Z"
+    }
+  ],
+  "regra_atendimento": [
+    {
+      "id": "1",
+      "peso_maximo_kg": 10,
+      "quantidade_maxima_roupas": 30,
+      "intervalo_minimo_dias": 15,
+      "limite_atendimentos_por_pessoa": 2,
+      "vagas_simultaneas_por_horario": 2
+    }
+  ],
+  "agendamentos": [
+    {
+      "id": "1",
+      "id_beneficiario": "1",
+      "id_colaborador": "1",
+      "data_hora_inicio": "2026-10-20T08:00:00",
+      "data_hora_fim": "2026-10-20T10:00:00",
+      "status": "CONCLUIDO",
+      "criado_em": "2026-10-19T14:00:00"
+    },
+    {
+      "id": "2",
+      "id_beneficiario": "2",
+      "id_colaborador": "2",
+      "data_hora_inicio": "2026-10-21T09:30:00",
+      "data_hora_fim": "2026-10-21T11:30:00",
+      "status": "CONCLUIDO",
+      "criado_em": "2026-10-20T14:00:00"
+    },
+    {
+      "id": "3",
+      "id_beneficiario": "3",
+      "id_colaborador": "3",
+      "data_hora_inicio": "2026-10-22T10:00:00",
+      "data_hora_fim": "2026-10-22T12:00:00",
+      "status": "CONCLUIDO",
+      "criado_em": "2026-10-21T14:00:00"
+    },
+    {
+      "id": "4",
+      "id_beneficiario": "4",
+      "id_colaborador": "4",
+      "data_hora_inicio": "2026-10-23T13:30:00",
+      "data_hora_fim": "2026-10-23T15:30:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-10-22T14:00:00"
+    },
+    {
+      "id": "5",
+      "id_beneficiario": "5",
+      "id_colaborador": "5",
+      "data_hora_inicio": "2026-10-24T14:00:00",
+      "data_hora_fim": "2026-10-24T16:00:00",
+      "status": "CONCLUIDO",
+      "criado_em": "2026-10-23T14:00:00"
+    },
+    {
+      "id": "6",
+      "id_beneficiario": "6",
+      "id_colaborador": "7",
+      "data_hora_inicio": "2026-10-25T08:30:00",
+      "data_hora_fim": "2026-10-25T10:30:00",
+      "status": "CANCELADO",
+      "criado_em": "2026-10-24T14:00:00"
+    },
+    {
+      "id": "7",
+      "id_beneficiario": "7",
+      "id_colaborador": "1",
+      "data_hora_inicio": "2026-10-26T09:00:00",
+      "data_hora_fim": "2026-10-26T11:00:00",
+      "status": "CONCLUIDO",
+      "criado_em": "2026-10-25T14:00:00"
+    },
+    {
+      "id": "8",
+      "id_beneficiario": "8",
+      "id_colaborador": "2",
+      "data_hora_inicio": "2026-10-27T11:00:00",
+      "data_hora_fim": "2026-10-27T13:00:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-10-26T14:00:00"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-12-05T17:00:00",
+      "data_hora_fim": "2026-12-05T19:00:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-11-30T21:43:52",
+      "id": "9"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-11-30T08:00:00",
+      "data_hora_fim": "2026-11-30T10:00:00",
+      "status": "EM_ATENDIMENTO",
+      "criado_em": "2026-11-30T21:44:35",
+      "id": "10"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-11-30T08:00:00",
+      "data_hora_fim": "2026-11-30T10:00:00",
+      "status": "EM_ATENDIMENTO",
+      "criado_em": "2026-11-30T21:46:51",
+      "id": "11"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-12-03T08:00:00",
+      "data_hora_fim": "2026-12-03T10:00:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-11-30T21:59:02",
+      "id": "12"
+    }
+  ],
+  "atendimentos": [
+    {
+      "id": "1",
+      "id_beneficiario": "1",
+      "id_agendamento": "1",
+      "id_colaborador_entrada": "1",
+      "id_colaborador_entrega": "2",
+      "data_entrada": "2026-10-20T08:00:00",
+      "quantidade_roupas": 10,
+      "peso_kg": 3.5,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-10-20T17:00:00",
+      "observacoes": "Lavagem de roupas do dia a dia."
+    },
+    {
+      "id": "2",
+      "id_beneficiario": "2",
+      "id_agendamento": "2",
+      "id_colaborador_entrada": "2",
+      "id_colaborador_entrega": "1",
+      "data_entrada": "2026-10-21T09:30:00",
+      "quantidade_roupas": 8,
+      "peso_kg": 2.8,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-10-21T16:30:00",
+      "observacoes": "Lavagem de roupas e toalhas."
+    },
+    {
+      "id": "3",
+      "id_beneficiario": "3",
+      "id_agendamento": "3",
+      "id_colaborador_entrada": "3",
+      "id_colaborador_entrega": "8",
+      "data_entrada": "2026-10-22T10:00:00",
+      "quantidade_roupas": 6,
+      "peso_kg": 4,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-12-01T00:59:31.445Z",
+      "observacoes": "Lavagem de roupas de cama."
+    },
+    {
+      "id": "4",
+      "id_beneficiario": "5",
+      "id_agendamento": "5",
+      "id_colaborador_entrada": "5",
+      "id_colaborador_entrega": "5",
+      "data_entrada": "2026-10-24T14:00:00",
+      "quantidade_roupas": 15,
+      "peso_kg": 5.2,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-10-24T18:00:00",
+      "observacoes": "Lavagem e secagem de roupas."
+    },
+    {
+      "id": "5",
+      "id_beneficiario": "7",
+      "id_agendamento": "7",
+      "id_colaborador_entrada": "1",
+      "id_colaborador_entrega": "8",
+      "data_entrada": "2026-10-26T09:00:00",
+      "quantidade_roupas": 4,
+      "peso_kg": 1.5,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-12-01T00:44:04.085Z",
+      "observacoes": "Lavagem de peças delicadas."
+    },
+    {
+      "id": "6",
+      "id_beneficiario": 13,
+      "id_agendamento": "10",
+      "id_colaborador_entrada": "8",
+      "id_colaborador_entrega": "8",
+      "data_entrada": "2026-12-01T00:45:49.113Z",
+      "quantidade_roupas": 20,
+      "peso_kg": 2,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-12-01T00:59:32.970Z",
+      "observacoes": ""
+    },
+    {
+      "id": "7",
+      "id_beneficiario": 13,
+      "id_agendamento": "11",
+      "id_colaborador_entrada": "8",
+      "id_colaborador_entrega": "8",
+      "data_entrada": "2026-12-01T00:59:17.442Z",
+      "quantidade_roupas": 122,
+      "peso_kg": 9,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-12-01T00:59:34.232Z",
+      "observacoes": ""
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json",
+  "inscricoes_voluntarios": [
+    {
+      "id": "1",
+      "nome": "jaja",
+      "email": "jaja@gmail.com",
+      "telefone": "32435657678",
+      "area_interesse": "ATENDIMENTO",
+      "disponibilidade": "FLEXIVEL",
+      "status": "PENDENTE",
+      "criada_em": "2026-12-01T01:00:49.600Z"
+    }
+  ]
+}
