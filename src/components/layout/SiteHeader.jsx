@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navbar, Nav, Container, Button } from 'react-bootstrap';
 import Brand from '../common/Brand';
 
-export default function SiteHeader() {
+export default function SiteHeader({ onOpenAgendamento }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -24,11 +24,17 @@ export default function SiteHeader() {
             <Nav.Link href="#impacto">Nosso impacto</Nav.Link>
             <Nav.Link href="#ajudar">Faça parte</Nav.Link>
             <Nav.Link as={Link} to="/login" eventKey="login">Entrar</Nav.Link>
+            
             <Button
               variant="primary"
-              href="#agendamento"
               className="mt-2 mt-md-0"
-              onClick={() => setExpanded(false)}
+              onClick={() => {
+                                
+                setExpanded(false);
+                if (onOpenAgendamento) {
+                  onOpenAgendamento();
+                }
+              }}
             >
               Agendar horário <span className="arrow" aria-hidden="true">›</span>
             </Button>
