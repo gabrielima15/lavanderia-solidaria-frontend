@@ -210,6 +210,16 @@
       "senha_hash": null,
       "ativo": true,
       "data_registro": "2026-12-01T00:43:52.610Z"
+    },
+    {
+      "id": "14",
+      "nome": "maria",
+      "telefone": "46783223566",
+      "documento_identificacao": "546.676.879-97",
+      "email": null,
+      "senha_hash": null,
+      "ativo": true,
+      "data_registro": "2026-12-02T19:00:03.991Z"
     }
   ],
   "regra_atendimento": [
@@ -348,6 +358,51 @@
       "status": "EM_ATENDIMENTO",
       "criado_em": "2026-12-01T09:39:11",
       "id": "14"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-12-03T09:30:00",
+      "data_hora_fim": "2026-12-03T11:30:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-12-02T16:09:03",
+      "id": "15"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-12-02T08:00:00",
+      "data_hora_fim": "2026-12-02T10:00:00",
+      "status": "EM_ATENDIMENTO",
+      "criado_em": "2026-12-02T16:10:14",
+      "id": "16"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-12-06T14:00:00",
+      "data_hora_fim": "2026-12-06T16:00:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-12-04T15:27:46",
+      "id": "17"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-12-04T14:00:00",
+      "data_hora_fim": "2026-12-04T16:00:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-12-04T15:31:08",
+      "id": "18"
+    },
+    {
+      "id_beneficiario": 13,
+      "id_colaborador": null,
+      "data_hora_inicio": "2026-12-08T08:00:00",
+      "data_hora_fim": "2026-12-08T10:00:00",
+      "status": "AGENDADO",
+      "criado_em": "2026-12-07T16:46:22",
+      "id": "19"
     }
   ],
   "atendimentos": [
@@ -454,6 +509,19 @@
       "status": "ENTREGUE",
       "data_entrega": "2026-12-01T12:39:47.614Z",
       "observacoes": "vrtdhfh"
+    },
+    {
+      "id": "9",
+      "id_beneficiario": 13,
+      "id_agendamento": "16",
+      "id_colaborador_entrada": "8",
+      "id_colaborador_entrega": "8",
+      "data_entrada": "2026-12-02T19:11:51.638Z",
+      "quantidade_roupas": 5,
+      "peso_kg": 1.02,
+      "status": "ENTREGUE",
+      "data_entrega": "2026-12-02T19:12:56.235Z",
+      "observacoes": "cuidado com as roupas brancas"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json",
@@ -467,6 +535,16 @@
       "disponibilidade": "FLEXIVEL",
       "status": "PENDENTE",
       "criada_em": "2026-12-01T01:00:49.600Z"
+    },
+    {
+      "id": "2",
+      "nome": "lucia",
+      "email": "lucia@gmail.com",
+      "telefone": "32435657678",
+      "area_interesse": "ATENDIMENTO",
+      "disponibilidade": "FLEXIVEL",
+      "status": "PENDENTE",
+      "criada_em": "2026-12-04T18:32:30.520Z"
     }
   ]
 }

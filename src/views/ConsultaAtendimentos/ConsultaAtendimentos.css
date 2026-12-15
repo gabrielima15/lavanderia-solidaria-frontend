@@ -244,6 +244,34 @@
   font-size: 10px;
 }
 
+.consulta-atendimentos-skeleton .consulta-skeleton-bar {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-width: 58px;
+  height: 12px;
+  border-radius: 8px;
+  background: #e8efed;
+}
+
+.consulta-atendimentos-skeleton tbody td:first-child .consulta-skeleton-bar {
+  min-width: 150px;
+}
+
+.consulta-skeleton-bar::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent);
+  content: "";
+  transform: translateX(-100%);
+  animation: consulta-skeleton-shimmer 1.4s infinite;
+}
+
+@keyframes consulta-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
 .consulta-atendimentos-status {
   display: inline-flex;
   align-items: center;

@@ -210,16 +210,37 @@ export default function ConsultaAtendimentos() {
                   setCarregando(true);
                   setTentativa((valor) => valor + 1);
                 }}
+                disabled={carregando}
               >
-                Tentar novamente
+                {carregando ? <><Spinner size="sm" animation="border" aria-hidden="true" /> Carregando...</> : 'Tentar novamente'}
               </Button>
             </Alert>
           )}
 
           {carregando ? (
-            <div className="consulta-atendimentos-estado" role="status">
-              <Spinner size="sm" animation="border" aria-hidden="true" />
-              <span>Carregando atendimentos...</span>
+            <div className="table-responsive consulta-atendimentos-tabela-wrap" role="status" aria-label="Carregando atendimentos">
+              <Table className="consulta-atendimentos-tabela consulta-atendimentos-skeleton" aria-hidden="true">
+                <thead>
+                  <tr>
+                    <th>Beneficiário</th>
+                    <th>Data de entrada</th>
+                    <th>Horário</th>
+                    <th>Peças</th>
+                    <th>Status da lavagem</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[0, 1, 2, 3].map((linha) => (
+                    <tr key={linha}>
+                      {[0, 1, 2, 3, 4].map((coluna) => (
+                        <td key={coluna}>
+                          <span className="consulta-skeleton-bar" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
             </div>
           ) : !erro && atendimentosFiltrados.length === 0 ? (
             <div className="consulta-atendimentos-vazio">

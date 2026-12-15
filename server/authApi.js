@@ -516,6 +516,14 @@ const servidor = createServer(async (requisicao, resposta) => {
         if (!proxima || corpo.status !== proxima) {
           throw new HttpError(409, 'O atendimento não pode avançar para essa etapa.');
         }
+        if (proxima === 'EM_LAVAGEM') {
+          const maquinasEmUso = database.atendimentos.filter((item) =>
+            String(item.status).toUpperCase() === 'EM_LAVAGEM'
+          ).length;
+          if (maquinasEmUso >= 2) {
+            throw new HttpError(409, 'Todas as máquinas estão ocupadas.');
+          }
+        }
 
         registro.status = proxima;
         if (proxima === 'ENTREGUE') {

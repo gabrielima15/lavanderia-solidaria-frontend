@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { addDays, addHours, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import ConfirmModal from "./ConfirmModal";
 import Alert from "./Alert";
+import { Spinner } from "react-bootstrap";
 import toast from "react-hot-toast";
 import {
   mascararCPF,
@@ -59,6 +60,7 @@ export function AgendamentoModal({ isOpen, onClose }) {
   const [carregandoAgendamento, setCarregandoAgendamento] = useState(false);
   const [erroHorarios, setErroHorarios] = useState(false);
   const [tentativaCarregamento, setTentativaCarregamento] = useState(0);
+  const requisicaoEmCurso = useRef(false);
   const carregandoHorarios = isOpen && !horariosCarregados && !erroHorarios;
 
   useEffect(() => {
@@ -134,7 +136,7 @@ export function AgendamentoModal({ isOpen, onClose }) {
   };
 
   const handleConfirmarHorario = async () => {
-    if (carregandoAgendamento || carregandoHorarios || erroHorarios) return;
+    if (requisicaoEmCurso.current || carregandoHorarios || erroHorarios) return;
 
     const vagas = calcularVagasRestantes(horarioSelecionado);
     if (vagas === 0) {
@@ -143,6 +145,7 @@ export function AgendamentoModal({ isOpen, onClose }) {
       return;
     }
 
+    requisicaoEmCurso.current = true;
     setCarregandoAgendamento(true);
     try {
       const documentoIdentificacao = mascararCPF(documento);
@@ -203,6 +206,7 @@ export function AgendamentoModal({ isOpen, onClose }) {
         )
       );
     } finally {
+      requisicaoEmCurso.current = false;
       setCarregandoAgendamento(false);
     }
   };
@@ -295,7 +299,10 @@ export function AgendamentoModal({ isOpen, onClose }) {
             <h2 className="modal-title">Escolha seu horário</h2>
             <p className="modal-subtitle">Selecione um dia e um horário disponível.</p>
             {carregandoHorarios && (
-              <p role="status">Carregando horários disponíveis...</p>
+              <p className="agendamento-loading-label" role="status">
+                <Spinner size="sm" animation="border" aria-hidden="true" />
+                Carregando horários disponíveis...
+              </p>
             )}
             {erroHorarios && (
               <Alert variant="danger">
@@ -317,13 +324,18 @@ export function AgendamentoModal({ isOpen, onClose }) {
               <div className="progress-fill" style={{ width: "100%" }} />
             </div>
 
-            <div className="dias-grid">
-              {proximosDias.map((dia) => {
+            <div className="dias-grid" aria-busy={carregandoHorarios}>
+              {carregandoHorarios
+                ? proximosDias.map((dia) => (
+                  <span className="skeleton skeleton-dia" key={dia.diaNumero} aria-hidden="true" />
+                ))
+                : proximosDias.map((dia) => {
                 const ativo = diaSelecionado.diaNumero === dia.diaNumero;
                 return (
                   <button
                     key={dia.diaNumero}
                     type="button"
+                    disabled={carregandoHorarios}
                     className={`dia-card ${ativo ? "ativo" : ""}`}
                     onClick={() => setDiaSelecionado(dia)}
                   >
@@ -336,8 +348,12 @@ export function AgendamentoModal({ isOpen, onClose }) {
             </div>
 
             <label className="section-label">Horários disponíveis</label>
-            <div className="horarios-grid">
-              {HORARIOS.map((hora) => {
+            <div className="horarios-grid" aria-busy={carregandoHorarios}>
+              {carregandoHorarios
+                ? HORARIOS.map((hora) => (
+                  <span className="skeleton skeleton-horario" key={hora} aria-hidden="true" />
+                ))
+                : HORARIOS.map((hora) => {
                 const vagas = calcularVagasRestantes(hora);
                 const lotado = vagas === 0;
                 const ativo = horarioSelecionado === hora && !lotado;
@@ -429,7 +445,9 @@ export function AgendamentoModal({ isOpen, onClose }) {
         message={`Deseja reservar ${diaSelecionado.completo} às ${horarioSelecionado}?`}
         confirmDisabled={carregandoAgendamento}
         cancelDisabled={carregandoAgendamento}
-        confirmLabel={carregandoAgendamento ? "Enviando..." : "Confirmar horário"}
+        confirmLabel={carregandoAgendamento
+          ? <><Spinner size="sm" animation="border" aria-hidden="true" /> Enviando...</>
+          : "Confirmar horário"}
         onCancel={() => setConfirmacaoAberta(false)}
         onConfirm={handleConfirmarHorario}
       />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Row, Col, Form, Button, Alert, Spinner } from 'react-bootstrap';
 import { Mail, LockKeyhole, LogIn, Info } from 'lucide-react';
@@ -35,6 +35,7 @@ export default function Login() {
   const [enviado, setEnviado] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState(null);
+  const requisicaoEmCurso = useRef(false);
   const erros = validarFormulario(form);
 
   function atualizarCampo({ target: { name, value } }) {
@@ -53,6 +54,7 @@ export default function Login() {
 
   async function entrar(event) {
     event.preventDefault();
+    if (requisicaoEmCurso.current) return;
     setEnviado(true);
     setMensagem(null);
 
@@ -61,6 +63,7 @@ export default function Login() {
       return;
     }
 
+    requisicaoEmCurso.current = true;
     setCarregando(true);
     try {
       await signIn({ email: form.email.trim(), senha: form.senha });
@@ -77,6 +80,7 @@ export default function Login() {
         ),
       });
     } finally {
+      requisicaoEmCurso.current = false;
       setCarregando(false);
     }
   }
