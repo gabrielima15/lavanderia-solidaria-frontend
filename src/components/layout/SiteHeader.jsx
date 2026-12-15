@@ -1,10 +1,39 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Navbar, Nav, Container, Button } from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
+import { Navbar, Nav, Container, Button, Dropdown } from 'react-bootstrap';
 import Brand from '../common/Brand';
+import useAuth from '../../contexts/useAuth';
+
+function ProfileAvatar({ inicial, foto }) {
+  const [fotoFalhou, setFotoFalhou] = useState(false);
+
+  return (
+    <span className="profile-avatar" aria-hidden="true">
+      {foto && !fotoFalhou ? (
+        <img
+          src={foto}
+          alt=""
+          className="profile-avatar__image"
+          onError={() => setFotoFalhou(true)}
+        />
+      ) : inicial}
+    </span>
+  );
+}
 
 export default function SiteHeader({ onOpenAgendamento }) {
   const [expanded, setExpanded] = useState(false);
+  const { isAuthenticated, user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const nomeUsuario = typeof user?.nome === 'string' ? user.nome.trim() : '';
+  const inicial = Array.from(nomeUsuario)[0]?.toLocaleUpperCase('pt-BR') || '?';
+  const fotoPerfil = typeof user?.foto_perfil === 'string' ? user.foto_perfil.trim() : '';
+
+  function sair() {
+    signOut();
+    setExpanded(false);
+    navigate('/');
+  }
 
   return (
     <Navbar
@@ -26,8 +55,25 @@ export default function SiteHeader({ onOpenAgendamento }) {
             <Nav.Link as={Link} to="/equipe" eventKey="equipe">
               Painel da equipe
             </Nav.Link>
-            <Nav.Link as={Link} to="/login" eventKey="login">Entrar</Nav.Link>
-            
+            {isAuthenticated ? (
+              <Dropdown align="end" onSelect={() => setExpanded(false)}>
+                <Dropdown.Toggle
+                  variant="link"
+                  id="menu-usuario"
+                  className="profile-menu-toggle"
+                  aria-label={`Menu do usuário${nomeUsuario ? ` ${nomeUsuario}` : ''}`}
+                >
+                  <ProfileAvatar key={fotoPerfil || inicial} inicial={inicial} foto={fotoPerfil} />
+                </Dropdown.Toggle>
+                <Dropdown.Menu>
+                  {nomeUsuario && <Dropdown.Header>{nomeUsuario}</Dropdown.Header>}
+                  <Dropdown.Item as="button" onClick={sair}>Sair</Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            ) : (
+              <Nav.Link as={Link} to="/login" eventKey="login">Entrar</Nav.Link>
+            )}
+
             <Button
               variant="primary"
               className="mt-2 mt-md-0"

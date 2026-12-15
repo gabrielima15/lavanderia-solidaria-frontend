@@ -55,6 +55,7 @@ test('autentica colaboradores e grava contas com senha protegida', async (contex
       email: 'colaborador@example.test',
       senha_hash: senhaLegada,
       perfil: 'VOLUNTARIO',
+      foto_perfil: '/fotos/colaborador.png',
       ativo: true,
     }],
     beneficiarios: [{ id: '7', nome: 'Pessoa de teste' }],
@@ -147,6 +148,7 @@ test('autentica colaboradores e grava contas com senha protegida', async (contex
   assert.equal(login.status, 200);
   const dadosLogin = await login.json();
   assert.equal(dadosLogin.user.perfil, 'VOLUNTARIO');
+  assert.equal(dadosLogin.user.foto_perfil, '/fotos/colaborador.png');
   assert.equal(typeof dadosLogin.token, 'string');
 
   const colaboradoresExpostos = await fetch(`${baseUrl}/colaboradores`);

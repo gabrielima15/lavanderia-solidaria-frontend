@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Alert,
@@ -113,6 +113,8 @@ export default function Equipe() {
   const [acaoPendente, setAcaoPendente] = useState(null);
   const [mensagemErro, setMensagemErro] = useState('');
   const [tentativa, setTentativa] = useState(0);
+  const cadastroEmCurso = useRef(false);
+  const atualizacaoEmCurso = useRef(false);
 
   useEffect(() => {
     let ativo = true;
@@ -171,15 +173,19 @@ export default function Equipe() {
   const filaDeAtendimentos = atendimentos.filter(
     (atendimento) => obterStatus(atendimento) === 'AGUARDANDO'
   );
-  const fila = [...filaDeAtendimentos, ...filaDeAgendamentos];
+  const fila = [...filaDeAtendimentos, ...filaDeAgendamentos].sort((a, b) =>
+    String(a.data_entrada || a.data_hora_inicio || a.criado_em || '')
+      .localeCompare(String(b.data_entrada || b.data_hora_inicio || b.criado_em || ''))
+  );
   const emOperacao = atendimentos.filter((atendimento) =>
-    ['EM_LAVAGEM', 'EM_SECAGEM'].includes(obterStatus(atendimento))
+    obterStatus(atendimento) === 'EM_LAVAGEM'
   ).length;
   const maquinasDisponiveis = Math.max(0, QUANTIDADE_MAQUINAS - emOperacao);
   const nomeExibicao = user?.nome?.trim().split(/\s+/)[0] || 'equipe';
 
   async function cadastrarNovoBeneficiario(event) {
     event.preventDefault();
+    if (cadastroEmCurso.current) return;
     const telefone = somenteDigitos(formulario.telefone);
     const documento = somenteDigitos(formulario.documento);
 
@@ -196,6 +202,7 @@ export default function Equipe() {
       return;
     }
 
+    cadastroEmCurso.current = true;
     setSalvandoBeneficiario(true);
     try {
       await cadastrarBeneficiario({
@@ -213,11 +220,13 @@ export default function Equipe() {
         )
       );
     } finally {
+      cadastroEmCurso.current = false;
       setSalvandoBeneficiario(false);
     }
   }
 
   async function registrarEntrada(agendamento, dados) {
+    if (atualizacaoEmCurso.current) return;
     const quantidadeRoupas = Number(dados.quantidade_roupas);
     const pesoKg = Number(dados.peso_kg);
     if (!Number.isSafeInteger(quantidadeRoupas) || quantidadeRoupas < 1) {
@@ -229,6 +238,7 @@ export default function Equipe() {
       return;
     }
 
+    atualizacaoEmCurso.current = true;
     setAtendimentoEmAtualizacao(agendamento.id_agendamento);
     try {
       const { data } = await registrarEntradaAgendamento(agendamento.id_agendamento, {
@@ -242,9 +252,19 @@ export default function Equipe() {
           ? { ...item, status: 'EM_ATENDIMENTO' }
           : item)
       );
+      if (maquinasDisponiveis > 0) {
+        const { data: atendimentoLavado } = await avancarAtendimento(data.id, 'EM_LAVAGEM');
+        setAtendimentos((anteriores) =>
+          anteriores.map((item) =>
+            String(item.id) === String(atendimentoLavado.id) ? atendimentoLavado : item
+          )
+        );
+        toast.success(`${atendimentoLavado.nome_beneficiario || 'Beneficiário'} entrou na lavagem.`);
+      } else {
+        toast.success('Entrada registrada. Atendimento adicionado à fila de espera.');
+      }
       setDadosEntrada(ENTRADA_INICIAL);
       setAcaoPendente(null);
-      toast.success('Entrada registrada. Atendimento adicionado à esteira.');
     } catch (erro) {
       toast.error(
         obterMensagemErroApi(
@@ -253,21 +273,72 @@ export default function Equipe() {
         )
       );
     } finally {
+      atualizacaoEmCurso.current = false;
       setAtendimentoEmAtualizacao(null);
     }
   }
 
+  function chamarProximoDaFila() {
+    if (maquinasDisponiveis <= 0) {
+      toast.error('Não há máquinas disponíveis no momento.');
+      return;
+    }
+
+    const primeiro = fila[0];
+    if (!primeiro) {
+      toast.success('Não há ninguém aguardando na fila.');
+      return;
+    }
+
+    if (primeiro.origem === 'agendamento') {
+      setAcaoPendente({ tipo: 'entrada', atendimento: primeiro });
+      return;
+    }
+
+    avancarEtapa(primeiro);
+  }
+
   async function avancarEtapa(atendimento) {
+    if (atualizacaoEmCurso.current) return;
     const statusAtual = obterStatus(atendimento);
     const proximoStatus = PROXIMA_ETAPA[statusAtual];
     if (!proximoStatus) return;
 
+    atualizacaoEmCurso.current = true;
     setAtendimentoEmAtualizacao(atendimento.id);
     try {
       const { data } = await avancarAtendimento(atendimento.id, proximoStatus);
       setAtendimentos((anteriores) => anteriores.map((item) =>
         String(item.id) === String(atendimento.id) ? data : item
       ));
+      if (proximoStatus === 'EM_SECAGEM') {
+        const proximoDaFila = filaDeAtendimentos[0];
+        if (proximoDaFila) {
+          try {
+            const { data: atendimentoLavado } = await avancarAtendimento(
+              proximoDaFila.id,
+              'EM_LAVAGEM'
+            );
+            setAtendimentos((anteriores) =>
+              anteriores.map((item) =>
+                String(item.id) === String(atendimentoLavado.id)
+                  ? atendimentoLavado
+                  : item
+              )
+            );
+            toast.success(
+              `${atendimentoLavado.nome_beneficiario || 'Beneficiário'} ocupou a máquina livre.`
+            );
+          } catch (erroAutomatico) {
+            toast.error(
+              obterMensagemErroApi(
+                erroAutomatico,
+                'A máquina foi liberada, mas o próximo da fila não pôde ser chamado.'
+              )
+            );
+          }
+        }
+      }
       setAcaoPendente(null);
       if (proximoStatus === 'ENTREGUE') {
         toast.success(`Entrega confirmada para ${atendimento.nome_beneficiario || 'beneficiário'}.`);
@@ -284,6 +355,7 @@ export default function Equipe() {
         )
       );
     } finally {
+      atualizacaoEmCurso.current = false;
       setAtendimentoEmAtualizacao(null);
     }
   }
@@ -366,8 +438,9 @@ export default function Equipe() {
                 setCarregando(true);
                 setTentativa((valor) => valor + 1);
               }}
+              disabled={carregando}
             >
-              Tentar novamente
+              {carregando ? <><Spinner size="sm" animation="border" aria-hidden="true" /> Carregando...</> : 'Tentar novamente'}
             </Button>
           </Alert>
         )}
@@ -415,9 +488,13 @@ export default function Equipe() {
             </div>
 
             {carregando ? (
-              <div className="equipe-loading" role="status">
-                <Spinner size="sm" animation="border" aria-hidden="true" />
-                <span>Carregando agenda...</span>
+              <div className="equipe-slot-grid equipe-skeleton-grid" role="status" aria-label="Carregando agenda">
+                {HORARIOS.map((horario) => (
+                  <div className="equipe-slot equipe-skeleton-slot" key={horario} aria-hidden="true">
+                    <span className="equipe-skeleton-bar equipe-skeleton-bar--short" />
+                    <span className="equipe-skeleton-bar" />
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="equipe-slot-grid">
@@ -459,20 +536,47 @@ export default function Equipe() {
             )}
 
             <div className="equipe-queue">
-              <span className="equipe-queue-icon">
-                <UsersRound size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>Fila de espera</strong>
-                <span>
-                  {fila.length
-                    ? `${fila.length} ${fila.length === 1 ? 'pessoa aguardando' : 'pessoas aguardando'} hoje`
-                    : 'Nenhuma pessoa aguardando hoje'}
+              <div className="equipe-queue-header">
+                <span className="equipe-queue-icon">
+                  <UsersRound size={20} aria-hidden="true" />
                 </span>
+                <div>
+                  <strong>Fila de espera</strong>
+                  <span>
+                    {fila.length
+                      ? `${fila.length} ${fila.length === 1 ? 'pessoa aguardando' : 'pessoas aguardando'} hoje`
+                      : 'Nenhuma pessoa aguardando hoje'}
+                  </span>
+                </div>
+                <strong className="equipe-queue-count" aria-label={`${fila.length} pessoas na fila`}>
+                  {fila.length}
+                </strong>
               </div>
-              <strong className="equipe-queue-count" aria-label={`${fila.length} pessoas na fila`}>
-                {fila.length}
-              </strong>
+
+              {fila.length ? (
+                <ol className="equipe-queue-list" aria-label="Ordem da fila de espera">
+                  {fila.map((item, index) => (
+                    <li key={item.id}>
+                      <span>{index + 1}</span>
+                      <strong>{item.nome_beneficiario || 'Beneficiário'}</strong>
+                      {index === 0 && <small>Próximo</small>}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="equipe-queue-empty">Nenhum nome na fila no momento.</p>
+              )}
+
+              <Button
+                type="button"
+                variant="primary"
+                className="equipe-queue-call"
+                onClick={chamarProximoDaFila}
+                disabled={Boolean(atendimentoEmAtualizacao) || !fila.length || maquinasDisponiveis <= 0}
+              >
+                <WashingMachine size={16} aria-hidden="true" />
+                {maquinasDisponiveis > 0 ? 'Chamar próximo da fila' : 'Aguardando máquina'}
+              </Button>
             </div>
           </section>
 
@@ -565,9 +669,19 @@ export default function Equipe() {
           </div>
 
           {carregando ? (
-            <div className="equipe-loading" role="status">
-              <Spinner size="sm" animation="border" aria-hidden="true" />
-              <span>Carregando atendimentos...</span>
+            <div className="equipe-board equipe-board-skeleton" role="status" aria-label="Carregando atendimentos">
+              {ETAPAS.map((etapa) => (
+                <section className="equipe-board-column" key={etapa.status} aria-hidden="true">
+                  <span className="equipe-skeleton-bar equipe-skeleton-bar--heading" />
+                  {[0, 1].map((item) => (
+                    <div className="equipe-skeleton-card" key={item}>
+                      <span className="equipe-skeleton-bar equipe-skeleton-bar--name" />
+                      <span className="equipe-skeleton-bar" />
+                      <span className="equipe-skeleton-bar equipe-skeleton-bar--action" />
+                    </div>
+                  ))}
+                </section>
+              ))}
             </div>
           ) : (
             <div
@@ -632,7 +746,7 @@ export default function Equipe() {
                                 type="button"
                                 variant="link"
                                 className="equipe-advance"
-                                disabled={estaSalvando}
+                                disabled={Boolean(atendimentoEmAtualizacao)}
                                 onClick={() => setAcaoPendente({
                                   tipo: ehAgendamento
                                     ? 'entrada'
@@ -758,7 +872,7 @@ export default function Equipe() {
         confirmDisabled={Boolean(atendimentoEmAtualizacao)}
         cancelDisabled={Boolean(atendimentoEmAtualizacao)}
         confirmLabel={atendimentoEmAtualizacao
-          ? 'Salvando...'
+          ? <><Spinner size="sm" animation="border" aria-hidden="true" /> Salvando...</>
           : ehEntregaPendente
             ? 'Confirmar entrega'
             : `Avançar para ${etapaDestinoPendente?.titulo || 'próxima etapa'}`}

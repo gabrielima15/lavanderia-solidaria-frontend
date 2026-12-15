@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, Form, Modal, Spinner } from 'react-bootstrap';
 import { CheckCircle2, HeartHandshake } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -19,6 +19,7 @@ export default function InscricaoVoluntarioModal({ show, onHide }) {
   const [formulario, setFormulario] = useState(FORMULARIO_INICIAL);
   const [enviando, setEnviando] = useState(false);
   const [inscricaoEnviada, setInscricaoEnviada] = useState(false);
+  const requisicaoEmCurso = useRef(false);
 
   function fecharModal() {
     if (enviando) return;
@@ -36,12 +37,14 @@ export default function InscricaoVoluntarioModal({ show, onHide }) {
 
   async function enviarInscricao(event) {
     event.preventDefault();
+    if (requisicaoEmCurso.current) return;
     const telefone = somenteDigitos(formulario.telefone);
     if (telefone.length !== 10 && telefone.length !== 11) {
       toast.error('Informe um telefone com DDD.');
       return;
     }
 
+    requisicaoEmCurso.current = true;
     setEnviando(true);
     try {
       await inscreverVoluntario({
@@ -59,6 +62,7 @@ export default function InscricaoVoluntarioModal({ show, onHide }) {
         )
       );
     } finally {
+      requisicaoEmCurso.current = false;
       setEnviando(false);
     }
   }
@@ -72,7 +76,7 @@ export default function InscricaoVoluntarioModal({ show, onHide }) {
       className="inscricao-voluntario-modal"
       aria-labelledby="inscricao-voluntario-titulo"
     >
-      <Modal.Header closeButton closeLabel="Fechar">
+      <Modal.Header closeButton={!enviando} closeLabel="Fechar">
         <Modal.Title id="inscricao-voluntario-titulo">
           {inscricaoEnviada ? 'Inscrição recebida' : 'Quero ser voluntário'}
         </Modal.Title>

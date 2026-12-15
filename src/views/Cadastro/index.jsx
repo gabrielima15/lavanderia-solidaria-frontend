@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Row, Col, Form, Button, Alert, Spinner } from 'react-bootstrap';
 import { UserRound, Phone, Mail, FileText, Info, LockKeyhole } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -62,6 +62,7 @@ export default function Cadastro() {
   const [enviado, setEnviado] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState(null);
+  const requisicaoEmCurso = useRef(false);
   const erros = validarFormulario(form);
 
   function atualizarCampo({ target: { name, value } }) {
@@ -86,6 +87,7 @@ export default function Cadastro() {
 
   async function cadastrar(event) {
     event.preventDefault();
+    if (requisicaoEmCurso.current) return;
     setEnviado(true);
     setMensagem(null);
 
@@ -94,6 +96,7 @@ export default function Cadastro() {
       return;
     }
 
+    requisicaoEmCurso.current = true;
     setCarregando(true);
     try {
       await cadastrarBeneficiario({
@@ -116,6 +119,7 @@ export default function Cadastro() {
         ),
       });
     } finally {
+      requisicaoEmCurso.current = false;
       setCarregando(false);
     }
   }

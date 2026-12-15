@@ -284,6 +284,9 @@ async function fazerLogin(requisicao, resposta) {
     nome: registro.nome,
     email: registro.email,
     perfil,
+    ...(typeof registro.foto_perfil === 'string' && registro.foto_perfil.trim()
+      ? { foto_perfil: registro.foto_perfil.trim() }
+      : {}),
   };
   sessions.set(token, {
     usuario,
@@ -512,6 +515,14 @@ const servidor = createServer(async (requisicao, resposta) => {
         const proxima = proximaEtapa[String(registro.status).toUpperCase()];
         if (!proxima || corpo.status !== proxima) {
           throw new HttpError(409, 'O atendimento não pode avançar para essa etapa.');
+        }
+        if (proxima === 'EM_LAVAGEM') {
+          const maquinasEmUso = database.atendimentos.filter((item) =>
+            String(item.status).toUpperCase() === 'EM_LAVAGEM'
+          ).length;
+          if (maquinasEmUso >= 2) {
+            throw new HttpError(409, 'Todas as máquinas estão ocupadas.');
+          }
         }
 
         registro.status = proxima;

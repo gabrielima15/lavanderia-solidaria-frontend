@@ -163,6 +163,44 @@
   margin-bottom: 20px !important;
 }
 
+.agendamento-loading-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e8efed;
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 65%), transparent);
+  content: "";
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s infinite;
+}
+
+.skeleton-dia {
+  min-height: 76px;
+}
+
+.skeleton-horario {
+  min-height: 48px;
+}
+
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
 .dia-card {
   display: flex !important;
   flex-direction: column !important;
