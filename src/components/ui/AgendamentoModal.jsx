@@ -55,6 +55,8 @@ export function AgendamentoModal({ isOpen, onClose }) {
   const [diaSelecionado, setDiaSelecionado] = useState(proximosDias[0]);
   const [horarioSelecionado, setHorarioSelecionado] = useState("15:30");
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
+  const [entrarNaFila, setEntrarNaFila] = useState(false);
+  const [agendamentoNaFila, setAgendamentoNaFila] = useState(false);
   const [agendamentos, setAgendamentos] = useState([]);
   const [horariosCarregados, setHorariosCarregados] = useState(false);
   const [carregandoAgendamento, setCarregandoAgendamento] = useState(false);
@@ -110,6 +112,8 @@ export function AgendamentoModal({ isOpen, onClose }) {
   const handleFechar = () => {
     setPasso(1);
     setConfirmacaoAberta(false);
+    setEntrarNaFila(false);
+    setAgendamentoNaFila(false);
     setHorariosCarregados(false);
     setErroHorarios(false);
     setNome("");
@@ -139,7 +143,7 @@ export function AgendamentoModal({ isOpen, onClose }) {
     if (requisicaoEmCurso.current || carregandoHorarios || erroHorarios) return;
 
     const vagas = calcularVagasRestantes(horarioSelecionado);
-    if (vagas === 0) {
+    if (vagas === 0 && !entrarNaFila) {
       toast.error("Este horário está lotado. Escolha outro ou entre na fila.");
       setConfirmacaoAberta(false);
       return;
@@ -195,7 +199,18 @@ export function AgendamentoModal({ isOpen, onClose }) {
       };
       const resposta = await criarAgendamento(agendamento);
       setAgendamentos((atuais) => [...atuais, resposta.data ?? agendamento]);
-      toast.success("Agendamento confirmado com sucesso!");
+
+      const statusRetorno = String(resposta.data?.status ?? "").toUpperCase();
+      const naFila = statusRetorno === "FILA_DE_ESPERA";
+      setAgendamentoNaFila(naFila);
+
+      if (naFila) {
+        toast.success(
+          "Horário lotado no momento. Você entrou na fila de espera e avisaremos quando surgir uma vaga."
+        );
+      } else {
+        toast.success("Agendamento confirmado com sucesso!");
+      }
       setConfirmacaoAberta(false);
       setPasso(3);
     } catch (erro) {
@@ -337,7 +352,10 @@ export function AgendamentoModal({ isOpen, onClose }) {
                     type="button"
                     disabled={carregandoHorarios}
                     className={`dia-card ${ativo ? "ativo" : ""}`}
-                    onClick={() => setDiaSelecionado(dia)}
+                    onClick={() => {
+                      setDiaSelecionado(dia);
+                      setEntrarNaFila(false);
+                    }}
                   >
                     <span className="dia-semana">{dia.diaSemana}</span>
                     <strong className="dia-numero">{dia.diaNumero}</strong>
@@ -356,15 +374,18 @@ export function AgendamentoModal({ isOpen, onClose }) {
                 : HORARIOS.map((hora) => {
                 const vagas = calcularVagasRestantes(hora);
                 const lotado = vagas === 0;
-                const ativo = horarioSelecionado === hora && !lotado;
+                const ativo = horarioSelecionado === hora;
 
                 return (
                   <button
                     key={hora}
                     type="button"
-                    disabled={lotado || carregandoHorarios || erroHorarios}
+                    disabled={carregandoHorarios || erroHorarios}
                     className={`horario-card ${ativo ? "ativo" : ""} ${lotado ? "lotado" : ""}`}
-                    onClick={() => setHorarioSelecionado(hora)}
+                    onClick={() => {
+                      setHorarioSelecionado(hora);
+                      setEntrarNaFila(lotado);
+                    }}
                   >
                     <strong>{hora}</strong>
                     <span>
@@ -386,9 +407,11 @@ export function AgendamentoModal({ isOpen, onClose }) {
               <button
                 type="button"
                 className="btn-fila"
-                onClick={() => toast.success(
-                  "Você entrou na fila de espera. Avisaremos quando surgir uma vaga."
-                )}
+                disabled={carregandoHorarios || carregandoAgendamento || erroHorarios}
+                onClick={() => {
+                  setEntrarNaFila(true);
+                  setConfirmacaoAberta(true);
+                }}
               >
                 Entrar na fila
               </button>
@@ -403,11 +426,16 @@ export function AgendamentoModal({ isOpen, onClose }) {
                 carregandoHorarios ||
                 carregandoAgendamento ||
                 erroHorarios ||
-                calcularVagasRestantes(horarioSelecionado) === 0
+                (calcularVagasRestantes(horarioSelecionado) === 0 && !entrarNaFila)
               }
-              onClick={() => setConfirmacaoAberta(true)}
+              onClick={() => {
+                if (calcularVagasRestantes(horarioSelecionado) > 0) {
+                  setEntrarNaFila(false);
+                }
+                setConfirmacaoAberta(true);
+              }}
             >
-              Confirmar horário &gt;
+              {entrarNaFila ? "Entrar na fila >" : "Confirmar horário >"}
             </button>
             <button type="button" className="btn-modal-secondary" onClick={() => setPasso(1)}>
               Voltar
@@ -419,17 +447,25 @@ export function AgendamentoModal({ isOpen, onClose }) {
         {passo === 3 && (
           <div className="modal-content-box confirmacao-content">
             <div className="check-circle">✓</div>
-            <span className="modal-step-label">AGENDAMENTO CONCLUÍDO</span>
+            <span className="modal-step-label">
+              {agendamentoNaFila ? "NA FILA DE ESPERA" : "AGENDAMENTO CONCLUÍDO"}
+            </span>
             <h2 className="modal-title">Tudo certo, {nome}!</h2>
             <p className="modal-subtitle">
-              Seu horário está reservado. Esperamos você por aqui.
+              {agendamentoNaFila
+                ? "O horário encheu, então você entrou na fila de espera. Avisaremos quando surgir uma vaga."
+                : "Seu horário está reservado. Esperamos você por aqui."}
             </p>
 
             <div className="resumo-card">
               <span className="resumo-icon">📅</span>
               <div>
                 <strong>{diaSelecionado.completo}</strong>
-                <p>às {horarioSelecionado} - Rua da Esperança, 120</p>
+                <p>
+                  {agendamentoNaFila
+                    ? `preferência às ${horarioSelecionado} — entraremos em contato se surgir vaga`
+                    : `às ${horarioSelecionado} - Rua da Esperança, 120`}
+                </p>
               </div>
             </div>
 
@@ -441,13 +477,15 @@ export function AgendamentoModal({ isOpen, onClose }) {
       </div>
       <ConfirmModal
         show={confirmacaoAberta}
-        title="Confirmar agendamento?"
-        message={`Deseja reservar ${diaSelecionado.completo} às ${horarioSelecionado}?`}
+        title={entrarNaFila ? "Entrar na fila de espera?" : "Confirmar agendamento?"}
+        message={entrarNaFila
+          ? `Este horário está lotado. Deseja entrar na fila de espera para ${diaSelecionado.completo} às ${horarioSelecionado}?`
+          : `Deseja reservar ${diaSelecionado.completo} às ${horarioSelecionado}?`}
         confirmDisabled={carregandoAgendamento}
         cancelDisabled={carregandoAgendamento}
         confirmLabel={carregandoAgendamento
           ? <><Spinner size="sm" animation="border" aria-hidden="true" /> Enviando...</>
-          : "Confirmar horário"}
+          : entrarNaFila ? "Entrar na fila" : "Confirmar horário"}
         onCancel={() => setConfirmacaoAberta(false)}
         onConfirm={handleConfirmarHorario}
       />

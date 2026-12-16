@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Alert,
@@ -64,6 +64,7 @@ const PROXIMA_ETAPA = {
 };
 const FORMULARIO_INICIAL = { nome: '', telefone: '', documento: '' };
 const ENTRADA_INICIAL = { quantidade_roupas: '', peso_kg: '', observacoes: '' };
+const INTERVALO_ATUALIZACAO_MS = 10000;
 
 function extrairRegistros(resposta, descricao) {
   if (Array.isArray(resposta.data)) return resposta.data;
@@ -115,22 +116,21 @@ export default function Equipe() {
   const [tentativa, setTentativa] = useState(0);
   const cadastroEmCurso = useRef(false);
   const atualizacaoEmCurso = useRef(false);
+  const acaoPendenteRef = useRef(null);
 
   useEffect(() => {
-    let ativo = true;
+    acaoPendenteRef.current = acaoPendente;
+  }, [acaoPendente]);
 
-    Promise.all([listarAgendamentosEquipe(), listarAtendimentos()])
+  const carregarDados = useCallback(({ silencioso = false } = {}) => {
+    return Promise.all([listarAgendamentosEquipe(), listarAtendimentos()])
       .then(([respostaAgendamentos, respostaAtendimentos]) => {
-        const listaAgendamentos = extrairRegistros(respostaAgendamentos, 'agendamentos');
-        const listaAtendimentos = extrairRegistros(respostaAtendimentos, 'atendimentos');
-        if (ativo) {
-          setAgendamentos(listaAgendamentos);
-          setAtendimentos(listaAtendimentos);
-          setMensagemErro('');
-        }
+        setAgendamentos(extrairRegistros(respostaAgendamentos, 'agendamentos'));
+        setAtendimentos(extrairRegistros(respostaAtendimentos, 'atendimentos'));
+        setMensagemErro('');
       })
       .catch((erro) => {
-        if (ativo) {
+        if (!silencioso) {
           setMensagemErro(
             obterMensagemErroApi(
               erro,
@@ -140,13 +140,23 @@ export default function Equipe() {
         }
       })
       .finally(() => {
-        if (ativo) setCarregando(false);
+        if (!silencioso) setCarregando(false);
       });
+  }, []);
 
-    return () => {
-      ativo = false;
-    };
-  }, [tentativa]);
+  useEffect(() => {
+    carregarDados();
+  }, [tentativa, carregarDados]);
+
+  // Atualização periódica: reflete mudanças de outros usuários sem
+  // interromper modal/ação em andamento e sem rodar com a aba oculta.
+  useEffect(() => {
+    const intervalo = setInterval(() => {
+      if (document.hidden || atualizacaoEmCurso.current || acaoPendenteRef.current) return;
+      carregarDados({ silencioso: true });
+    }, INTERVALO_ATUALIZACAO_MS);
+    return () => clearInterval(intervalo);
+  }, [carregarDados]);
 
   const agora = new Date();
   const hojeISO = dataLocalISO(agora);
@@ -253,13 +263,22 @@ export default function Equipe() {
           : item)
       );
       if (maquinasDisponiveis > 0) {
-        const { data: atendimentoLavado } = await avancarAtendimento(data.id, 'EM_LAVAGEM');
-        setAtendimentos((anteriores) =>
-          anteriores.map((item) =>
-            String(item.id) === String(atendimentoLavado.id) ? atendimentoLavado : item
-          )
-        );
-        toast.success(`${atendimentoLavado.nome_beneficiario || 'Beneficiário'} entrou na lavagem.`);
+        try {
+          const { data: atendimentoLavado } = await avancarAtendimento(data.id, 'EM_LAVAGEM');
+          setAtendimentos((anteriores) =>
+            anteriores.map((item) =>
+              String(item.id) === String(atendimentoLavado.id) ? atendimentoLavado : item
+            )
+          );
+          toast.success(`${atendimentoLavado.nome_beneficiario || 'Beneficiário'} entrou na lavagem.`);
+        } catch (erroAutomatico) {
+          toast.error(
+            obterMensagemErroApi(
+              erroAutomatico,
+              'Entrada registrada, mas não foi possível colocá-la em lavagem agora.'
+            )
+          );
+        }
       } else {
         toast.success('Entrada registrada. Atendimento adicionado à fila de espera.');
       }

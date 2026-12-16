@@ -21,6 +21,12 @@ function obterMensagemAmigavel(erro) {
   }
 
   if (erro.response) {
+    // Prioriza a mensagem especifica enviada pela API (ex.: limite de peso).
+    const mensagemBackend = erro.response?.data?.message || erro.response?.data?.detail;
+    if (typeof mensagemBackend === 'string' && mensagemBackend.trim()) {
+      return mensagemBackend;
+    }
+
     return mensagensErroHttp[erro.response.status]
       || (erro.response.status >= 500
         ? 'O serviço está temporariamente indisponível. Tente novamente em instantes.'

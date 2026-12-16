@@ -20,7 +20,7 @@ export const cadastrarBeneficiario = ({
     dadosCadastro.senha = senha;
   }
 
-  return api.post('/auth/beneficiarios', dadosCadastro);
+  return api.post('/beneficiarios', dadosCadastro);
 };
 
 export const buscarBeneficiarioPorDocumento = async (documento) => {

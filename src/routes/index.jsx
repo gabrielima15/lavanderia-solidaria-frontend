@@ -21,9 +21,7 @@ export default function AppRoutes() {
 
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
-          <Route element={<PrivateRoute />}>
-            <Route path="/agendar" element={<Agendamento />} />
-          </Route>
+          <Route path="/agendar" element={<Agendamento />} />
         </Route>
 
         <Route element={<AuthLayout />}>
